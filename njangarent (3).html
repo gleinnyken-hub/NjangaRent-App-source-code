@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>NjangaRent — Find Your Perfect Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0B1D78;--navy-dk:#060f4a;--navy-lt:#1E3FAE;
+  --accent:#F07F2D;--blue:#2563EB;--blue-lt:#EEF2FF;
+  --green:#10B981;--green-lt:#ECFDF5;
+  --yellow:#F59E0B;--red:#EF4444;--red-lt:#FEF2F2;
+  --bg:#F0F2F9;--white:#fff;
+  --t1:#0B1437;--t2:#374151;--t3:#6B7280;--t4:#9CA3AF;
+  --border:#E5E7EB;--border-lt:#F3F4F6;
+  --sh-sm:0 1px 3px rgba(0,0,0,.08);--sh-md:0 4px 16px rgba(0,0,0,.10);--sh-lg:0 8px 32px rgba(0,0,0,.14);
+  --r8:8px;--r12:12px;--r16:16px;--r24:24px;--rfull:9999px;
+  --font:"Plus Jakarta Sans",sans-serif;--maxw:432px;--bnav:68px;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:#0d1533;color:var(--t1);min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#app{max-width:var(--maxw);margin:0 auto;min-height:100vh;background:var(--bg);position:relative;box-shadow:0 0 60px rgba(0,0,0,.5)}
+
+/* ── PAGES ── */
+.page{display:none;flex-direction:column;min-height:100vh}
+.page.active{display:flex;animation:pgIn .32s ease}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.scroll{flex:1;overflow-y:auto;padding-bottom:calc(var(--bnav)+12px)}.scroll::-webkit-scrollbar{display:none}
+
+/* ── BOTTOM NAV ── */
+#bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--maxw);height:var(--bnav);background:var(--white);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;z-index:100;box-shadow:0 -4px 20px rgba(0,0,0,.07)}
+#bnav.off{display:none}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;cursor:pointer;background:none;border:none;color:var(--t4);font-family:var(--font);transition:.2s}
+.ni.on{color:var(--accent)}.ni svg{width:22px;height:22px}.ni span{font-size:10px;font-weight:600}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:var(--r12);font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;border:none;white-space:nowrap;transition:all .2s;position:relative;overflow:hidden}
+.btn:active{transform:scale(.97)}
+.btn::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.12);opacity:0;transition:.2s}
+.btn:active::after{opacity:1}
+.btn-pr{background:var(--navy);color:#fff}.btn-pr:hover{background:var(--navy-dk);box-shadow:0 4px 14px rgba(11,29,120,.35)}
+.btn-ac{background:var(--accent);color:#fff}.btn-ac:hover{background:#d96d1a;box-shadow:0 4px 14px rgba(240,127,45,.35)}
+.btn-gr{background:var(--green);color:#fff}.btn-gr:hover{background:#0d9668}
+.btn-rd{background:var(--red);color:#fff}
+.btn-ol{background:transparent;border:1.5px solid var(--border);color:var(--t2)}.btn-ol:hover{border-color:var(--navy);color:var(--navy);background:var(--blue-lt)}
+.btn-gh{background:transparent;color:var(--t2);padding:10px 16px}
+.btn-w{width:100%}.btn-lg{padding:16px 28px;font-size:16px;border-radius:var(--r16)}.btn-sm{padding:8px 14px;font-size:13px;border-radius:var(--r8)}
+
+/* ── INPUTS ── */
+.ig{margin-bottom:16px;position:relative}
+.lbl{display:block;font-size:13px;font-weight:600;color:var(--t2);margin-bottom:5px}
+.inp{width:100%;padding:13px 16px;border:1.5px solid var(--border);border-radius:var(--r12);font-family:var(--font);font-size:15px;color:var(--t1);background:var(--white);outline:none;transition:all .2s}
+.inp:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(11,29,120,.08)}
+.inp.err-inp{border-color:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.1)}
+.inp::placeholder{color:var(--t4)}
+textarea.inp{resize:vertical;min-height:90px}select.inp{appearance:none;cursor:pointer}
+.inp-wrap{position:relative}
+.inp-wrap .inp{padding-right:44px}
+.eye-btn{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--t4);display:flex;align-items:center;transition:.2s;padding:4px}
+.eye-btn:hover{color:var(--t2)}
+.field-err{font-size:12px;color:var(--red);margin-top:5px;display:none;animation:shake .3s ease}
+.field-err.show{display:block}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:var(--rfull);font-size:11px;font-weight:600}
+.b-bl{background:var(--blue-lt);color:var(--blue)}.b-gr{background:var(--green-lt);color:var(--green)}
+.b-or{background:#FFF7ED;color:var(--accent)}.b-gy{background:var(--border-lt);color:var(--t3)}
+.b-rd{background:var(--red-lt);color:var(--red)}.b-ye{background:#FEF3C7;color:var(--yellow)}
+
+/* ── CHIPS ── */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:8px 14px;border-radius:var(--rfull);font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--t2);transition:.2s;white-space:nowrap}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip:hover:not(.on){border-color:var(--navy);color:var(--navy)}
+
+/* ── MISC COMPONENTS ── */
+.bk{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t1);flex-shrink:0;transition:.2s}
+.bk:hover{background:var(--bg);transform:translateX(-2px)}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.sh h3{font-size:17px;font-weight:700;color:var(--t1)}.sh a{font-size:13px;font-weight:600;color:var(--navy);cursor:pointer}
+.vbadge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--green)}
+.div{height:1px;background:var(--border);margin:14px 0}
+.ph-wrap{display:flex;gap:8px}
+.cc{display:flex;align-items:center;gap:5px;padding:13px 11px;border:1.5px solid var(--border);border-radius:var(--r12);font-family:var(--font);font-size:14px;font-weight:600;color:var(--t2);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:.2s}
+.cc:hover{border-color:var(--navy)}
+.photo-drop{border:2px dashed var(--border);border-radius:var(--r16);padding:30px;text-align:center;cursor:pointer;background:var(--white);margin-bottom:14px;transition:.2s}
+.photo-drop:hover{border-color:var(--navy);background:var(--blue-lt)}
+.photo-drop h4{font-size:15px;font-weight:600;color:var(--t1);margin-top:11px}
+.photo-drop p{font-size:13px;color:var(--t3);margin-top:3px}
+
+/* ── TOAST ── */
+#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;background:var(--t1);color:#fff;padding:11px 18px;border-radius:var(--rfull);font-size:14px;font-weight:500;box-shadow:var(--sh-lg);pointer-events:none;white-space:nowrap;opacity:0;transition:all .3s;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok{background:var(--green)}#toast.err{background:var(--red)}
+
+/* ── MODAL ── */
+.mover{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:400;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.mover.show{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{width:100%;max-width:var(--maxw);background:var(--white);border-radius:var(--r24) var(--r24) 0 0;padding:22px 20px 40px;max-height:92vh;overflow-y:auto;animation:mup .35s cubic-bezier(.34,1.4,.64,1)}
+@keyframes mup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mhandle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px}
+
+/* ── CARD + IMG ── */
+.pcard{background:var(--white);border-radius:var(--r16);overflow:hidden;box-shadow:var(--sh-sm);cursor:pointer;transition:.25s;min-width:210px;flex-shrink:0}
+.pcard:hover{transform:translateY(-4px);box-shadow:var(--sh-lg)}
+.pcard-iw{position:relative;height:160px;overflow:hidden;background:#c3d4e8}
+.pcard-img{width:100%;height:100%;object-fit:cover;display:block;transition:.4s}
+.pcard:hover .pcard-img{transform:scale(1.07)}
+.lc{background:var(--white);border-radius:var(--r16);overflow:hidden;box-shadow:var(--sh-sm);cursor:pointer;transition:.25s}
+.lc:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.lc-iw{position:relative;height:200px;overflow:hidden;background:#c3d4e8}
+.lc-img{width:100%;height:100%;object-fit:cover;display:block;transition:.35s}
+.lc:hover .lc-img{transform:scale(1.05)}
+.pvc{background:var(--white);border-radius:var(--r16);padding:15px;display:flex;gap:13px;align-items:center;box-shadow:var(--sh-sm);cursor:pointer;transition:.25s}
+.pvc:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.pv-av{width:54px;height:54px;border-radius:var(--r12);display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700;flex-shrink:0;overflow:hidden}
+.pv-av img{width:100%;height:100%;object-fit:cover}
+.pv-name{font-size:15px;font-weight:700;color:var(--t1)}.pv-type{font-size:12px;font-weight:600;color:var(--accent);margin:2px 0 5px}
+.pv-meta{display:flex;gap:10px;font-size:12px;color:var(--t3);flex-wrap:wrap}
+.slist{background:var(--white);border-radius:var(--r24);overflow:hidden;box-shadow:var(--sh-md);margin-bottom:14px}
+.sit{display:flex;align-items:center;gap:13px;padding:15px;border-bottom:1px solid var(--border-lt);cursor:pointer;transition:.2s}
+.sit:last-child{border-bottom:none}.sit:hover{background:var(--bg)}
+.sit-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.sit-inf h4{font-size:14px;font-weight:600;color:var(--t1)}.sit-inf span{font-size:12px;color:var(--t3)}
+
+/* ── CHAT ── */
+.msg{display:flex;flex-direction:column;max-width:78%}
+.msg.s{align-self:flex-end;align-items:flex-end}.msg.r{align-self:flex-start;align-items:flex-start}
+.bubble{padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.55;animation:bubbleIn .25s ease}
+@keyframes bubbleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.msg.s .bubble{background:var(--navy);color:#fff;border-bottom-right-radius:4px}
+.msg.r .bubble{background:var(--white);color:var(--t1);border-bottom-left-radius:4px;box-shadow:var(--sh-sm)}
+.msg-t{font-size:11px;color:var(--t4);margin-top:3px}
+
+/* ── RECEIPT ── */
+.receipt{width:100%;background:var(--bg);border-radius:var(--r16);overflow:hidden}
+.rc-hd{background:var(--navy);padding:18px;text-align:center}.rc-hd h3{font-size:16px;font-weight:700;color:#fff}.rc-hd p{font-size:12px;color:rgba(255,255,255,.65);margin-top:2px}
+.rc-body{padding:14px 18px}
+.rc-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--border);font-size:13px}
+.rc-row:last-child{border-bottom:none}.rc-row span:first-child{color:var(--t3)}.rc-row span:last-child{font-weight:600;color:var(--t1)}
+.rc-tot{display:flex;justify-content:space-between;padding:12px 18px;background:var(--green-lt);border-top:2px solid var(--green);font-size:15px;font-weight:800}
+.rc-tot span:last-child{color:var(--green)}
+.rc-ref{text-align:center;padding:14px;background:var(--white);border-top:1px solid var(--border)}
+.rc-ref p{font-size:11px;color:var(--t4);margin-bottom:3px}.rc-ref strong{font-size:14px;font-weight:700;color:var(--t1);letter-spacing:1px}
+
+/* ── MAP ── */
+#map-cont{height:200px;border-radius:var(--r16);overflow:hidden;background:linear-gradient(135deg,#c8dced,#dde8f4);margin-bottom:14px;position:relative}
+#gmap{width:100%;height:100%}
+.map-ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--t3);font-size:13px;position:absolute;inset:0}
+
+/* ── OTP ── */
+.otp-row{display:flex;gap:9px;justify-content:center;margin:18px 0}
+.otp-i{width:52px;height:58px;border:1.5px solid var(--border);border-radius:var(--r12);text-align:center;font-family:var(--font);font-size:22px;font-weight:700;color:var(--t1);background:var(--white);outline:none;transition:.2s}
+.otp-i:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(11,29,120,.1)}
+
+/* ── AUTH ── */
+.auth-hd{padding:48px 26px 24px;background:linear-gradient(155deg,#0B1D78,#1E3FAE);position:relative;overflow:hidden}
+.auth-hd::before{content:"";position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.06)}
+.auth-hd::after{content:"";position:absolute;bottom:-80px;left:-40px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.04)}
+.auth-hd h1{font-size:27px;font-weight:800;color:#fff;margin-bottom:6px;position:relative;z-index:1}
+.auth-hd p{font-size:14px;color:rgba(255,255,255,.75);position:relative;z-index:1}
+.auth-logo{display:flex;align-items:center;gap:9px;margin-bottom:26px;position:relative;z-index:1}
+.auth-logo-ic{width:34px;height:34px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(240,127,45,.4)}
+.auth-logo span{font-size:20px;font-weight:800;color:#fff}
+.auth-div{display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--t4);font-size:13px}
+.auth-div::before,.auth-div::after{content:"";flex:1;height:1px;background:var(--border)}
+.social-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;border:1.5px solid var(--border);border-radius:var(--r12);background:var(--white);cursor:pointer;font-family:var(--font);font-size:14px;font-weight:600;color:var(--t2);transition:.2s;margin-bottom:10px}
+.social-btn:hover{border-color:var(--navy);background:var(--blue-lt);transform:translateY(-1px)}
+
+/* ── PROFILE PHOTO ── */
+.profile-photo-wrap{position:relative;width:84px;height:84px;margin:0 auto 12px;cursor:pointer}
+.profile-photo{width:84px;height:84px;border-radius:20px;object-fit:cover;display:block}
+.profile-photo-ic{width:84px;height:84px;border-radius:20px;background:var(--white);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:var(--navy);box-shadow:var(--sh-lg)}
+.profile-photo-edit{position:absolute;bottom:-4px;right:-4px;width:26px;height:26px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-sm);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(240,127,45,.4)}50%{box-shadow:0 0 0 6px rgba(240,127,45,0)}}
+
+/* ── HOME ── */
+.home-hd{background:linear-gradient(155deg,#0B1D78,#1E3FAE);padding:52px 20px 22px;overflow:hidden;position:relative}
+.home-hd::before{content:"";position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.05)}
+.ndot{position:absolute;top:7px;right:7px;width:8px;height:8px;background:var(--accent);border-radius:50%;border:1.5px solid #1E3FAE;animation:ping 1.5s infinite}
+@keyframes ping{0%,100%{opacity:1}50%{opacity:.4}}
+.stats-bar{background:linear-gradient(135deg,var(--navy),var(--navy-lt));margin:18px 20px;border-radius:var(--r24);padding:18px 24px;display:flex;justify-content:space-around}
+.stat-i{text-align:center}.stat-n{font-size:22px;font-weight:800;color:#fff}.stat-l{font-size:11px;color:rgba(255,255,255,.65)}
+.stat-n.counting{animation:countUp .6s ease}
+@keyframes countUp{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+.pp-hero{background:linear-gradient(155deg,#0B1D78,#1E3FAE);padding:52px 20px 76px;text-align:center;position:relative}
+.status-banner{margin:14px 18px;border-radius:var(--r16);padding:14px;display:flex;gap:10px;align-items:flex-start}
+.status-banner.pend{background:#FEF3C7;border:1px solid var(--yellow)}
+.status-banner.rej{background:var(--red-lt);border:1px solid var(--red)}
+.status-banner.ok2{background:var(--green-lt);border:1px solid var(--green)}
+
+/* ── LOGO ANIMATION ── */
+.logo-box{width:80px;height:80px;background:var(--accent);border-radius:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 32px rgba(240,127,45,.5);animation:logoFloat 3s ease-in-out infinite}
+@keyframes logoFloat{0%,100%{transform:translateY(0) rotate(0deg)}33%{transform:translateY(-8px) rotate(2deg)}66%{transform:translateY(-4px) rotate(-1deg)}}
+
+/* ── ONBOARDING CAROUSEL ── */
+.ob-carousel{flex:1;position:relative;overflow:hidden}
+.ob-slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 32px 20px;text-align:center;opacity:0;transform:translateX(100%);transition:all .5s cubic-bezier(.77,0,.175,1)}
+.ob-slide.active{opacity:1;transform:translateX(0)}
+.ob-slide.exit{opacity:0;transform:translateX(-100%)}
+.ob-slide h2{font-size:26px;font-weight:800;color:#fff;margin-bottom:12px;line-height:1.3}
+.ob-slide p{font-size:15px;color:rgba(255,255,255,.72);line-height:1.7;max-width:280px}
+.ob-progress{display:flex;justify-content:center;gap:8px;margin-bottom:20px}
+.ob-dot{height:4px;border-radius:2px;background:rgba(255,255,255,.3);cursor:pointer;transition:all .4s}
+.ob-dot.on{background:#fff;width:28px!important}
+
+/* ── ADMIN PANEL ── */
+#adm-login{display:none;min-height:100vh;background:linear-gradient(155deg,#060f4a,#0B1D78);align-items:center;justify-content:center;padding:20px}
+#adm-login.active{display:flex;animation:pgIn .3s ease}
+.adm-lb{background:var(--white);border-radius:var(--r24);padding:36px 30px;width:100%;max-width:420px;box-shadow:0 24px 64px rgba(0,0,0,.35)}
+#adm-app{display:none;min-height:100vh;background:#F4F6FB}
+#adm-app.active{display:flex;animation:pgIn .3s ease}
+.adm-sb{width:248px;background:var(--navy);min-height:100vh;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.adm-sb-logo{padding:22px 18px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:9px}
+.adm-sb-logo-ic{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;animation:logoFloat 3s ease-in-out infinite}
+.adm-sb-logo strong{font-size:17px;font-weight:800;color:#fff;display:block;line-height:1.1}.adm-sb-logo small{font-size:10px;color:rgba(255,255,255,.5)}
+.adm-nav{flex:1;padding:14px 10px}
+.ani{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r12);cursor:pointer;color:rgba(255,255,255,.6);margin-bottom:2px;font-size:14px;font-weight:500;transition:.2s;border:none;background:none;font-family:var(--font);width:100%;text-align:left}
+.ani:hover{background:rgba(255,255,255,.1);color:#fff;padding-left:16px}.ani.on{background:rgba(255,255,255,.15);color:#fff;font-weight:600}
+.ani svg{width:18px;height:18px;flex-shrink:0}
+.ani-badge{background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:var(--rfull);margin-left:auto}
+.adm-sb-footer{padding:14px 18px;border-top:1px solid rgba(255,255,255,.1)}
+.adm-sb-user{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.adm-sb-user-av{width:34px;height:34px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700}
+.adm-sb-user p{font-size:13px;font-weight:600;color:#fff}.adm-sb-user span{font-size:11px;color:rgba(255,255,255,.5)}
+.adm-main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.adm-tb{background:var(--white);padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;flex-shrink:0}
+.adm-tb h1{font-size:19px;font-weight:800;color:var(--t1)}.adm-tb p{font-size:13px;color:var(--t3)}
+.adm-content{flex:1;padding:22px 24px;overflow-y:auto}
+.adm-pg{display:none}.adm-pg.active{display:block;animation:pgIn .28s ease}
+.adm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.adm-stc{background:var(--white);border-radius:var(--r16);padding:18px;box-shadow:var(--sh-sm);transition:.2s}.adm-stc:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.adm-stc-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:10px}
+.adm-stc-n{font-size:26px;font-weight:800;color:var(--t1)}.adm-stc-l{font-size:12px;color:var(--t3)}.adm-stc-ch{font-size:12px;font-weight:600;color:var(--green);margin-top:3px}
+.adm-tbl{background:var(--white);border-radius:var(--r16);overflow:hidden;box-shadow:var(--sh-sm);margin-bottom:20px}
+.adm-tbl-hd{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.adm-tbl-hd h3{font-size:15px;font-weight:700;color:var(--t1)}
+.adm-tr{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--border-lt);transition:.2s}
+.adm-tr:last-child{border-bottom:none}.adm-tr:hover{background:var(--bg)}
+.adm-td-av{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;flex-shrink:0;overflow:hidden}
+.adm-td-av img{width:100%;height:100%;object-fit:cover}
+.adm-td-info{flex:1;min-width:0}.adm-td-info h4{font-size:13px;font-weight:600;color:var(--t1)}.adm-td-info span{font-size:12px;color:var(--t3)}
+.vfy-card{background:var(--white);border-radius:var(--r16);padding:20px;box-shadow:var(--sh-sm);margin-bottom:16px}
+.vfy-card h3{font-size:15px;font-weight:700;color:var(--t1);margin-bottom:14px}
+.id-sim{width:100%;height:175px;border-radius:var(--r12);background:linear-gradient(135deg,#1a2d6b,#0B1D78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;margin-bottom:14px;border:2px dashed rgba(255,255,255,.2);position:relative;overflow:hidden}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.info-item label{font-size:12px;color:var(--t3);font-weight:500;display:block;margin-bottom:2px}
+.info-item p{font-size:14px;font-weight:600;color:var(--t1)}
+.adm-chart-row{display:flex;align-items:flex-end;gap:7px;height:90px}
+.adm-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.adm-bar{width:100%;border-radius:4px 4px 0 0;min-height:4px;transition:height .6s ease}
+.adm-bar-col span{font-size:9px;color:var(--t4)}
+@media(max-width:840px){.adm-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){
+  #adm-app{flex-direction:column}.adm-sb{width:100%;min-height:auto;height:auto;position:sticky;top:0;z-index:200}
+  .adm-sb-logo small{display:none}.adm-nav{flex-direction:row;display:flex;overflow-x:auto;padding:8px;gap:3px}.adm-nav::-webkit-scrollbar{display:none}
+  .ani{white-space:nowrap;padding:8px 11px;margin-bottom:0;flex-shrink:0}.adm-sb-footer{display:none}.adm-content{padding:14px}
+}
+@keyframes bnc{from{transform:scale(0)}to{transform:scale(1)}}
+@media print{body *{visibility:hidden}.receipt,.receipt *{visibility:visible}.receipt{position:absolute;top:0;left:0;width:100%}.no-print{display:none}}
+@media(min-width:433px){#app{box-shadow:0 0 80px rgba(0,0,0,.4)}}
+/* Fix 100vh on mobile browsers with address bar */
+#pg-checkout{height:100svh;height:100vh;max-height:100svh;max-height:100vh}
+@supports(height:100dvh){#pg-checkout{height:100dvh;max-height:100dvh}}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<nav id="bnav" class="off">
+  <button class="ni" data-p="home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></button>
+  <button class="ni" data-p="search" onclick="go('search')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Search</span></button>
+  <button class="ni" data-p="providers" onclick="go('providers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg><span>Providers</span></button>
+  <button class="ni" data-p="chat" onclick="go('chat')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><span>Chat</span></button>
+  <button class="ni" data-p="profile" onclick="go('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+</nav>
+
+<div id="app">
+
+<!-- ════ SPLASH ════ -->
+<div id="pg-splash" class="page active" style="background:linear-gradient(155deg,#060f4a 0%,#0B1D78 40%,#1E3FAE 100%);align-items:center;justify-content:center">
+  <div style="text-align:center;padding:44px 32px;display:flex;flex-direction:column;align-items:center;gap:24px;width:100%">
+    <div style="animation:pgIn .6s ease">
+      <div class="logo-box" style="margin:0 auto 16px">
+        <svg width="44" height="44" viewBox="0 0 42 42" fill="none"><path d="M21 4L38 14.5V27.5L21 38L4 27.5V14.5L21 4Z" fill="white" opacity=".9"/><path d="M21 11L32 17.5V24.5L21 31L10 24.5V17.5L21 11Z" fill="white" opacity=".4"/></svg>
+      </div>
+      <div style="font-size:36px;font-weight:800;color:#fff;letter-spacing:-.5px">NjangaRent</div>
+    </div>
+    <svg width="220" height="175" viewBox="0 0 220 175" fill="none" style="animation:pgIn .8s ease .1s both">
+      <rect x="15" y="78" width="190" height="88" rx="10" fill="rgba(255,255,255,.12)"/>
+      <path d="M5 78L110 24L215 78" stroke="rgba(255,255,255,.45)" stroke-width="6" stroke-linecap="round"/>
+      <rect x="80" y="107" width="58" height="59" rx="5" fill="rgba(255,255,255,.28)"/>
+      <rect x="32" y="98" width="33" height="33" rx="5" fill="rgba(255,255,255,.18)"/>
+      <rect x="155" y="98" width="33" height="33" rx="5" fill="rgba(255,255,255,.18)"/>
+      <circle cx="180" cy="43" r="19" fill="rgba(240,127,45,.88)"/>
+      <path d="M180 32c-6 0-11 5-11 11 0 8.5 11 17 11 17s11-8.5 11-17c0-6-5-11-11-11zm0 15c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z" fill="white"/>
+    </svg>
+    <p style="font-size:16px;color:rgba(255,255,255,.75);line-height:1.65;max-width:260px;animation:pgIn .8s ease .2s both">Find your perfect home in Buea and across Cameroon</p>
+    <div style="display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px;animation:pgIn .8s ease .3s both">
+      <button class="btn btn-lg btn-w" style="background:#fff;color:var(--navy);font-size:16px" onclick="go('onboarding')">Get Started</button>
+      <button class="btn btn-lg btn-w btn-ol" style="border-color:rgba(255,255,255,.35);color:#fff" onclick="go('signin')">I already have an account</button>
+    </div>
+    <p style="font-size:12px;color:rgba(255,255,255,.4);animation:pgIn .8s ease .4s both">By continuing, you agree to our Terms &amp; Privacy Policy</p>
+  </div>
+</div>
+
+<!-- ════ ONBOARDING (auto carousel) ════ -->
+<div id="pg-ob" class="page" style="background:linear-gradient(155deg,#060f4a,#1E3FAE);flex-direction:column">
+  <div class="ob-carousel" id="ob-carousel">
+    <!-- Slide 1 -->
+    <div class="ob-slide active" id="ob-s1">
+      <svg width="200" height="200" viewBox="0 0 185 185" fill="none" style="margin-bottom:30px">
+        <circle cx="92" cy="92" r="80" fill="rgba(255,255,255,.07)"/>
+        <rect x="45" y="74" width="95" height="76" rx="10" fill="rgba(255,255,255,.18)"/>
+        <path d="M35 74L92 34L149 74" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-linecap="round"/>
+        <rect x="70" y="104" width="45" height="46" rx="6" fill="rgba(255,255,255,.32)"/>
+        <rect x="51" y="86" width="26" height="26" rx="5" fill="rgba(240,127,45,.7)"/>
+        <rect x="109" y="86" width="26" height="26" rx="5" fill="rgba(240,127,45,.5)"/>
+        <circle cx="142" cy="56" r="16" fill="rgba(240,127,45,.9)"/>
+        <path d="M138 56l3 3 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <h2>Find the Perfect Room</h2>
+      <p>Browse thousands of verified listings in Buea, Douala and Yaounde — filtered just for you.</p>
+    </div>
+    <!-- Slide 2 -->
+    <div class="ob-slide" id="ob-s2">
+      <svg width="200" height="200" viewBox="0 0 185 185" fill="none" style="margin-bottom:30px">
+        <circle cx="92" cy="92" r="80" fill="rgba(255,255,255,.07)"/>
+        <rect x="50" y="50" width="86" height="86" rx="16" fill="rgba(255,255,255,.14)"/>
+        <circle cx="92" cy="92" r="28" fill="rgba(255,222,0,.9)"/>
+        <text x="92" y="99" text-anchor="middle" font-family="Arial" font-size="11" font-weight="800" fill="#333">MTN</text>
+        <path d="M72 122Q92 137 114 122" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <circle cx="142" cy="58" r="14" fill="rgba(16,185,129,.9)"/>
+        <path d="M137 58l4 4 7-7" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <h2>Pay Securely with MoMo</h2>
+      <p>Use MTN Mobile Money to pay rent safely and instantly — with a digital receipt every time.</p>
+    </div>
+    <!-- Slide 3 -->
+    <div class="ob-slide" id="ob-s3">
+      <svg width="200" height="200" viewBox="0 0 185 185" fill="none" style="margin-bottom:30px">
+        <circle cx="92" cy="92" r="80" fill="rgba(255,255,255,.07)"/>
+        <circle cx="64" cy="74" r="21" fill="rgba(255,255,255,.18)"/>
+        <circle cx="122" cy="74" r="21" fill="rgba(240,127,45,.55)"/>
+        <circle cx="92" cy="64" r="21" fill="rgba(255,255,255,.32)"/>
+        <path d="M44 132Q64 114 84 119Q92 122 102 119Q122 114 142 132" stroke="rgba(255,255,255,.45)" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="69" y="137" width="48" height="21" rx="10.5" fill="rgba(240,127,45,.9)"/>
+        <text x="93" y="151" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="white">VERIFIED</text>
+      </svg>
+      <h2>Trust Verified Providers</h2>
+      <p>Connect with verified landlords and real estate agents. Every listing is reviewed for your safety.</p>
+    </div>
+  </div>
+  <div style="padding:24px 28px 36px">
+    <div class="ob-progress" id="ob-prog">
+      <div class="ob-dot on" style="width:28px" onclick="obGo(0)"></div>
+      <div class="ob-dot" style="width:8px" onclick="obGo(1)"></div>
+      <div class="ob-dot" style="width:8px" onclick="obGo(2)"></div>
+    </div>
+    <div style="display:flex;gap:9px">
+      <button class="btn btn-ol btn-w" style="border-color:rgba(255,255,255,.3);color:#fff" onclick="go('signin')">Skip</button>
+      <button class="btn btn-ac" style="flex:2;font-size:15px" id="ob-next-btn" onclick="obNext()">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SIGN IN ════ -->
+<div id="pg-signin" class="page" style="background:#fff">
+  <div class="auth-hd">
+    <div class="auth-logo"><div class="auth-logo-ic"><svg width="18" height="18" viewBox="0 0 42 42" fill="none"><path d="M21 4L38 14.5V27.5L21 38L4 27.5V14.5L21 4Z" fill="white" opacity=".9"/></svg></div><span>NjangaRent</span></div>
+    <h1>Welcome back! 👋</h1><p>Sign in to your NjangaRent account</p>
+  </div>
+  <div style="padding:22px 24px;flex:1;overflow-y:auto;padding-bottom:40px">
+    <div class="ig" style="margin-top:4px">
+      <label class="lbl">Phone Number</label>
+      <div class="ph-wrap">
+        <div class="cc" onclick="changeCc()">🇨🇲 +237</div>
+        <input type="tel" class="inp" placeholder="6XX XXX XXX" id="si-ph" style="flex:1" oninput="clearErr('si-err')">
+      </div>
+      <div class="field-err" id="si-err"></div>
+    </div>
+    <div class="ig">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+        <label class="lbl" style="margin-bottom:0">Password</label>
+        <a style="font-size:12px;color:var(--navy);font-weight:600;cursor:pointer" onclick="openForgot()">Forgot password?</a>
+      </div>
+      <div class="inp-wrap">
+        <input type="password" class="inp" placeholder="Enter your password" id="si-pw" onkeydown="if(event.key==='Enter')doSignIn()">
+        <button class="eye-btn" onclick="toggleEye('si-pw',this)" tabindex="-1" type="button">
+          <svg id="eye-si" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="field-err" id="si-pw-err"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:20px">
+      <input type="checkbox" id="si-remember" style="accent-color:var(--navy);width:16px;height:16px;cursor:pointer">
+      <label for="si-remember" style="font-size:13px;color:var(--t3);cursor:pointer">Remember me</label>
+    </div>
+    <button class="btn btn-pr btn-w btn-lg" id="si-btn" onclick="doSignIn()">Sign In</button>
+    <div class="auth-div">or continue with</div>
+    <!-- Google Sign-In -->
+    <div id="g-btn-si" style="display:flex;justify-content:center;min-height:44px;margin-bottom:0"></div>
+    <button id="g-fb-si" class="social-btn" onclick="signInWithGoogle()">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      Continue with Google
+    </button>
+    <button class="social-btn" onclick="toast('Facebook login coming soon!','err')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.268h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+      Continue with Facebook
+    </button>
+    <p style="text-align:center;font-size:14px;color:var(--t3);margin-top:18px">Don't have an account? <a style="color:var(--navy);font-weight:600;cursor:pointer" onclick="go('signup')">Sign up</a></p>
+    <p style="text-align:center;font-size:11px;color:var(--t4);margin-top:28px;border-top:1px solid var(--border-lt);padding-top:16px"><a style="color:var(--t4);cursor:pointer" onclick="goAdmin()">Platform administration →</a></p>
+  </div>
+</div>
+
+<!-- ════ SIGN UP ════ -->
+<div id="pg-signup" class="page" style="background:#fff">
+  <div class="auth-hd">
+    <div class="auth-logo"><div class="auth-logo-ic"><svg width="18" height="18" viewBox="0 0 42 42" fill="none"><path d="M21 4L38 14.5V27.5L21 38L4 27.5V14.5L21 4Z" fill="white" opacity=".9"/></svg></div><span>NjangaRent</span></div>
+    <h1>Create Account 🏡</h1><p>Join thousands of renters and providers</p>
+  </div>
+  <div style="padding:20px 24px;flex:1;overflow-y:auto;padding-bottom:40px">
+    <!-- Account type -->
+    <div style="margin-bottom:16px">
+      <p style="font-size:13px;font-weight:600;color:var(--t2);margin-bottom:9px">I am a:</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px" id="su-type-sel">
+        <button class="su-type-btn" onclick="setSuType(this,'renter')" style="padding:13px 10px;border-radius:var(--r12);border:1.5px solid var(--navy);background:var(--navy);color:#fff;font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;text-align:center;transition:.2s;line-height:1.4">🏠 Renter<br><small style="font-size:11px;opacity:.75;font-weight:400">Looking for a place</small></button>
+        <button class="su-type-btn" onclick="setSuType(this,'provider')" style="padding:13px 10px;border-radius:var(--r12);border:1.5px solid var(--border);background:#fff;color:var(--t3);font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;text-align:center;transition:.2s;line-height:1.4">🏢 Provider<br><small style="font-size:11px;font-weight:400">Landlord or Agent</small></button>
+      </div>
+    </div>
+    <div id="su-subtype" style="display:none;margin-bottom:14px">
+      <p style="font-size:13px;font-weight:600;color:var(--t2);margin-bottom:9px">Provider type:</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+        <button class="su-sub-btn on" onclick="setSuSub(this,'landlord')" style="padding:11px 8px;border-radius:var(--r12);border:1.5px solid var(--navy);background:var(--blue-lt);color:var(--navy);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:.2s">🔑 Landlord</button>
+        <button class="su-sub-btn" onclick="setSuSub(this,'agent')" style="padding:11px 8px;border-radius:var(--r12);border:1.5px solid var(--border);background:#fff;color:var(--t3);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:.2s">🏢 Agent</button>
+      </div>
+    </div>
+    <div class="ig"><label class="lbl">Full Name</label><input type="text" class="inp" placeholder="e.g. Emmanuel Ngwa" id="su-name" oninput="clearErr('su-name-err')"><div class="field-err" id="su-name-err"></div></div>
+    <div class="ig">
+      <label class="lbl">Phone Number</label>
+      <div class="ph-wrap"><div class="cc">🇨🇲 +237</div><input type="tel" class="inp" placeholder="6XX XXX XXX" id="su-ph" style="flex:1" oninput="clearErr('su-ph-err')"></div>
+      <div class="field-err" id="su-ph-err"></div>
+    </div>
+    <div class="ig"><label class="lbl">Email <span style="color:var(--t4);font-weight:400">(optional)</span></label><input type="email" class="inp" placeholder="yourname@email.com" id="su-email"></div>
+    <div class="ig">
+      <label class="lbl">Password</label>
+      <div class="inp-wrap">
+        <input type="password" class="inp" placeholder="At least 8 characters" id="su-pw" oninput="checkPwStrength(this.value)">
+        <button class="eye-btn" onclick="toggleEye('su-pw',this)" tabindex="-1" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <div id="pw-strength" style="display:flex;gap:4px;margin-top:7px;display:none">
+        <div class="pw-seg" style="flex:1;height:3px;border-radius:2px;background:var(--border);transition:.3s"></div>
+        <div class="pw-seg" style="flex:1;height:3px;border-radius:2px;background:var(--border);transition:.3s"></div>
+        <div class="pw-seg" style="flex:1;height:3px;border-radius:2px;background:var(--border);transition:.3s"></div>
+        <div class="pw-seg" style="flex:1;height:3px;border-radius:2px;background:var(--border);transition:.3s"></div>
+      </div>
+      <div class="field-err" id="su-pw-err"></div>
+    </div>
+    <div class="ig">
+      <label class="lbl">Confirm Password</label>
+      <div class="inp-wrap">
+        <input type="password" class="inp" placeholder="Re-enter your password" id="su-pw2" oninput="clearErr('su-pw2-err')">
+        <button class="eye-btn" onclick="toggleEye('su-pw2',this)" tabindex="-1" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <div class="field-err" id="su-pw2-err"></div>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:9px;margin-bottom:20px">
+      <input type="checkbox" id="su-terms" style="accent-color:var(--navy);width:16px;height:16px;margin-top:2px;cursor:pointer;flex-shrink:0">
+      <label for="su-terms" style="font-size:13px;color:var(--t3);cursor:pointer;line-height:1.5">I agree to the <a style="color:var(--navy);font-weight:600">Terms of Service</a> and <a style="color:var(--navy);font-weight:600">Privacy Policy</a></label>
+    </div>
+    <div class="field-err" id="su-terms-err" style="margin-top:-12px;margin-bottom:10px"></div>
+    <button class="btn btn-pr btn-w btn-lg" onclick="doSignUp()">Create Account</button>
+    <div class="auth-div">or</div>
+    <div id="g-btn-su" style="display:flex;justify-content:center;min-height:44px;margin-bottom:0"></div>
+    <button id="g-fb-su" class="social-btn" onclick="signInWithGoogle()">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      Sign up with Google
+    </button>
+    <p style="text-align:center;font-size:14px;color:var(--t3);margin-top:16px">Already have an account? <a style="color:var(--navy);font-weight:600;cursor:pointer" onclick="go('signin')">Sign in</a></p>
+  </div>
+</div>
+
+<!-- ════ PHONE OTP VERIFY (after signup) ════ -->
+<div id="pg-otp-verify" class="page" style="background:#fff">
+  <div class="auth-hd">
+    <div class="auth-logo"><div class="auth-logo-ic"><svg width="18" height="18" viewBox="0 0 42 42" fill="none"><path d="M21 4L38 14.5V27.5L21 38L4 27.5V14.5L21 4Z" fill="white" opacity=".9"/></svg></div><span>NjangaRent</span></div>
+    <h1>Verify Phone 📲</h1><p id="otp-signup-ph">We sent a 6-digit code to your number</p>
+  </div>
+  <div style="padding:28px 24px;flex:1">
+    <p style="font-size:14px;color:var(--t3);text-align:center;margin-bottom:8px">Enter the 6-digit code</p>
+    <div class="otp-row">
+      <input type="text" maxlength="1" class="otp-i" id="v1" oninput="otpMove(this,'v2')" inputmode="numeric">
+      <input type="text" maxlength="1" class="otp-i" id="v2" oninput="otpMove(this,'v3')" inputmode="numeric">
+      <input type="text" maxlength="1" class="otp-i" id="v3" oninput="otpMove(this,'v4')" inputmode="numeric">
+      <input type="text" maxlength="1" class="otp-i" id="v4" oninput="otpMove(this,'v5')" inputmode="numeric">
+      <input type="text" maxlength="1" class="otp-i" id="v5" oninput="otpMove(this,'v6')" inputmode="numeric">
+      <input type="text" maxlength="1" class="otp-i" id="v6" oninput="otpMove(this,null)" inputmode="numeric">
+    </div>
+    <div class="field-err" id="otp-err" style="text-align:center;margin-bottom:14px"></div>
+    <button class="btn btn-pr btn-w btn-lg" onclick="verifyOTP()">Verify &amp; Continue</button>
+    <p style="text-align:center;font-size:13px;color:var(--t3);margin-top:16px">Didn't receive code? <a style="color:var(--navy);font-weight:600;cursor:pointer" onclick="resendOTP()">Resend</a></p>
+    <p style="text-align:center;font-size:13px;color:var(--t4);margin-top:8px"><span id="otp-timer">Code expires in 05:00</span></p>
+  </div>
+</div>
+
+<!-- ════ HOME ════ -->
+<div id="pg-home" class="page" style="background:var(--bg)">
+  <div class="home-hd">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px">
+      <div><p style="font-size:13px;color:rgba(255,255,255,.7);margin-bottom:1px" id="home-greeting">Good morning 👋</p><h2 style="font-size:20px;font-weight:700;color:#fff" id="home-name">Welcome</h2></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button style="width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.15);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;position:relative" onclick="toast('No new notifications')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span class="ndot"></span>
+        </button>
+        <div id="home-avatar-btn" onclick="go('profile')" style="width:38px;height:38px;border-radius:10px;overflow:hidden;cursor:pointer;border:2px solid rgba(255,255,255,.3);background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;flex-shrink:0"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div style="flex:1;display:flex;align-items:center;gap:9px;background:#fff;border-radius:var(--r12);padding:11px 15px;cursor:pointer;transition:.2s" onclick="go('search')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span style="font-size:14px;color:var(--t4)">Search location, property type...</span></div>
+      <button style="width:46px;height:46px;border-radius:var(--r12);background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;transition:.2s" onclick="openFlt()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg></button>
+    </div>
+  </div>
+  <div class="scroll">
+    <div style="padding:16px 20px 0"><div class="chips" id="home-chips"><div class="chip on" onclick="hChip(this,'all')">All</div><div class="chip" onclick="hChip(this,'house')">🏠 House</div><div class="chip" onclick="hChip(this,'apartment')">🏢 Apartment</div><div class="chip" onclick="hChip(this,'studio')">🏙️ Studio</div><div class="chip" onclick="hChip(this,'self-contain')">🏘️ Self-Contain</div></div></div>
+    <div class="stats-bar"><div class="stat-i"><div class="stat-n" id="sn1">1,200+</div><div class="stat-l">Listings</div></div><div class="stat-i"><div class="stat-n" id="sn2">380+</div><div class="stat-l">Providers</div></div><div class="stat-i"><div class="stat-n" id="sn3">8,000+</div><div class="stat-l">Renters</div></div></div>
+    <div style="padding:0 20px"><div class="sh"><h3>Featured Listings</h3><a onclick="go('search')">See all</a></div><div style="display:flex;gap:13px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none" id="feat-scroll"></div></div>
+    <div style="padding:18px 20px 0"><div class="sh"><h3>Near You in Buea</h3><a onclick="go('search')">See all</a></div><div style="display:flex;gap:13px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none" id="near-scroll"></div></div>
+    <div style="padding:18px 20px 20px"><div class="sh"><h3>Top Providers</h3><a onclick="go('providers')">See all</a></div><div style="display:flex;flex-direction:column;gap:10px" id="home-pvs"></div></div>
+  </div>
+</div>
+
+<!-- ════ SEARCH ════ -->
+<div id="pg-search" class="page" style="background:var(--bg)">
+  <div style="background:#fff;padding:13px 18px;position:sticky;top:0;z-index:50;box-shadow:var(--sh-sm)">
+    <div style="display:flex;gap:9px;align-items:center;margin-bottom:11px">
+      <button class="bk" onclick="back()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <div style="flex:1;display:flex;align-items:center;gap:9px;background:var(--bg);border-radius:var(--r12);padding:9px 13px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search location or property..." id="srch-inp" oninput="filterL()" style="flex:1;border:none;background:none;font-family:var(--font);font-size:14px;color:var(--t1);outline:none"></div>
+    </div>
+    <div class="chips" id="srch-chips"><div class="chip on" onclick="sChip(this,'all')">All</div><div class="chip" onclick="sChip(this,'house')">🏠 House</div><div class="chip" onclick="sChip(this,'apartment')">🏢 Apartment</div><div class="chip" onclick="sChip(this,'studio')">🏙️ Studio</div><div class="chip" onclick="sChip(this,'self-contain')">🏘️ Self-Contain</div></div>
+  </div>
+  <div style="padding:7px 18px;font-size:13px;color:var(--t3)" id="result-cnt">Loading...</div>
+  <div style="padding:0 18px 14px;display:flex;flex-direction:column;gap:13px" id="listings-grid"></div>
+</div>
+
+<!-- ════ LISTING DETAIL ════ -->
+<div id="pg-detail" class="page" style="background:#fff">
+  <div style="position:relative;height:275px;overflow:hidden;background:#c3d4e8">
+    <img id="gal-img" src="" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
+    <button style="position:absolute;top:16px;left:16px;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.92);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)" onclick="back()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <button id="gal-fav" style="position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.92);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:19px;backdrop-filter:blur(6px)" onclick="togFav()">🤍</button>
+    <div style="position:absolute;bottom:13px;right:13px;padding:5px 10px;border-radius:18px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;backdrop-filter:blur(6px)">1 / 4</div>
+  </div>
+  <div style="overflow-y:auto;flex:1">
+    <div style="padding:18px 20px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px"><h1 style="font-size:20px;font-weight:800;color:var(--t1);flex:1;padding-right:10px" id="ld-title">-</h1><div><div style="font-size:22px;font-weight:800;color:var(--accent)" id="ld-price">-</div><small style="font-size:12px;color:var(--t3)">/month</small></div></div>
+      <div style="display:flex;align-items:center;gap:4px;font-size:14px;color:var(--t3);margin-bottom:12px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span id="ld-loc">-</span></div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px" id="ld-badges"></div>
+      <div class="div"></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
+        <div style="text-align:center;padding:11px 6px;background:var(--bg);border-radius:var(--r12)"><div style="font-size:22px;margin-bottom:3px">🛏️</div><div style="font-size:14px;font-weight:700;color:var(--t1)" id="ld-beds">-</div><div style="font-size:11px;color:var(--t3)">Bedrooms</div></div>
+        <div style="text-align:center;padding:11px 6px;background:var(--bg);border-radius:var(--r12)"><div style="font-size:22px;margin-bottom:3px">🚿</div><div style="font-size:14px;font-weight:700;color:var(--t1)" id="ld-baths">-</div><div style="font-size:11px;color:var(--t3)">Bathrooms</div></div>
+        <div style="text-align:center;padding:11px 6px;background:var(--bg);border-radius:var(--r12)"><div style="font-size:22px;margin-bottom:3px">📐</div><div style="font-size:14px;font-weight:700;color:var(--t1)" id="ld-size">-</div><div style="font-size:11px;color:var(--t3)">Sq Metres</div></div>
+      </div>
+      <div class="div"></div>
+      <h3 style="font-size:15px;font-weight:700;color:var(--t1);margin-bottom:9px">Description</h3>
+      <p style="font-size:14px;line-height:1.75;color:var(--t2)" id="ld-desc">-</p>
+      <div class="div"></div>
+      <h3 style="font-size:15px;font-weight:700;color:var(--t1);margin-bottom:9px">Amenities</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px" id="ld-amen"></div>
+      <div class="div"></div>
+      <h3 style="font-size:15px;font-weight:700;color:var(--t1);margin-bottom:9px">Location</h3>
+      <div id="map-cont"><div id="gmap"></div><div class="map-ph" id="map-ph"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span id="map-addr">-</span><span style="font-size:11px;color:var(--t4)">Add your Google Maps API key to enable</span></div></div>
+      <div class="div"></div>
+      <h3 style="font-size:15px;font-weight:700;color:var(--t1);margin-bottom:9px">Provider</h3>
+      <div style="display:flex;align-items:center;gap:11px;padding:13px;background:var(--bg);border-radius:var(--r16);cursor:pointer;margin-bottom:14px;transition:.2s" id="ld-pv-snip" onclick="goPvProfile()" onmouseover="this.style.background='var(--border-lt)'" onmouseout="this.style.background='var(--bg)'">
+        <div id="ld-pv-av" style="width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:700;flex-shrink:0;overflow:hidden">EN</div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:700;color:var(--t1)" id="ld-pv-nm">-</div><div style="font-size:12px;color:var(--t3)" id="ld-pv-role">-</div></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><div class="vbadge"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Verified</div><div style="font-size:12px;color:var(--t3)" id="ld-pv-lst">-</div></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:9px;position:sticky;bottom:0;background:#fff;padding:14px 20px;border-top:1px solid var(--border)" class="no-print">
+      <button class="btn btn-ol" style="flex:1" onclick="go('chat')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Message</button>
+      <button class="btn btn-ac" style="flex:2" onclick="go('checkout')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Pay Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ PROVIDERS ════ -->
+<div id="pg-providers" class="page" style="background:var(--bg)">
+  <div style="background:linear-gradient(155deg,#0B1D78,#1E3FAE);padding:52px 20px 22px">
+    <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:5px">Our Providers 🏢</h1>
+    <p style="font-size:14px;color:rgba(255,255,255,.7);margin-bottom:14px">Verified landlords and real estate agents</p>
+    <div style="display:flex;align-items:center;gap:9px;background:#fff;border-radius:var(--r12);padding:10px 14px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search providers..." id="pv-srch-inp" oninput="filterPv()" style="border:none;background:none;font-family:var(--font);font-size:14px;color:var(--t1);outline:none;flex:1"></div>
+  </div>
+  <div style="padding:16px 18px;flex:1;overflow-y:auto;padding-bottom:calc(var(--bnav)+12px)">
+    <div style="display:flex;gap:8px;margin-bottom:14px" id="pv-tabs">
+      <button class="pvtab" onclick="pvTab(this,'all')" style="flex:1;padding:10px;border-radius:var(--r12);font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font-family:var(--font);transition:.2s">All</button>
+      <button class="pvtab" onclick="pvTab(this,'agent')" style="flex:1;padding:10px;border-radius:var(--r12);font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--t3);font-family:var(--font);transition:.2s">🏢 Agents</button>
+      <button class="pvtab" onclick="pvTab(this,'landlord')" style="flex:1;padding:10px;border-radius:var(--r12);font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--t3);font-family:var(--font);transition:.2s">🔑 Landlords</button>
+    </div>
+    <div id="pv-grid" style="display:flex;flex-direction:column;gap:11px"></div>
+  </div>
+</div>
+
+<!-- ════ PROVIDER PROFILE ════ -->
+<div id="pg-pvprofile" class="page" style="background:var(--bg)">
+  <div class="pp-hero">
+    <button style="position:absolute;top:52px;left:20px;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.15);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff" onclick="back()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <div id="pp-av" style="width:80px;height:80px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;font-weight:800;margin:0 auto 12px;box-shadow:var(--sh-lg);overflow:hidden">EN</div>
+    <div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:3px" id="pp-name">-</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.7);margin-bottom:11px" id="pp-type">-</div>
+    <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><div class="badge" style="background:rgba(255,255,255,.15);color:#fff" id="pp-loc">-</div><div class="vbadge" style="background:rgba(16,185,129,.2);padding:4px 10px;border-radius:20px;color:#6EE7B7"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Verified</div></div>
+    <div style="display:flex;justify-content:center;gap:30px;margin-top:14px">
+      <div style="text-align:center"><div style="font-size:20px;font-weight:800;color:#fff" id="pp-lst-n">-</div><div style="font-size:11px;color:rgba(255,255,255,.6)">Listings</div></div>
+      <div style="text-align:center"><div style="font-size:20px;font-weight:800;color:#fff" id="pp-rat">-</div><div style="font-size:11px;color:rgba(255,255,255,.6)">Rating</div></div>
+      <div style="text-align:center"><div style="font-size:20px;font-weight:800;color:#fff" id="pp-yrs">-</div><div style="font-size:11px;color:rgba(255,255,255,.6)">Years</div></div>
+    </div>
+  </div>
+  <div style="padding:18px 20px;margin-top:-44px;overflow-y:auto;padding-bottom:100px">
+    <div style="background:#fff;border-radius:var(--r24);padding:18px;box-shadow:var(--sh-lg);margin-bottom:18px"><h3 style="font-size:15px;font-weight:700;margin-bottom:9px">About</h3><p style="font-size:14px;line-height:1.75;color:var(--t2)" id="pp-about">-</p><div style="display:flex;gap:7px;margin-top:13px;flex-wrap:wrap" id="pp-specs"></div></div>
+    <div style="display:flex;gap:9px;margin-bottom:18px">
+      <button class="btn btn-pr" style="flex:1" onclick="go('chat')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Message</button>
+      <button class="btn btn-ol" style="flex:1" onclick="callPv()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.8 19.8 0 01.1 1.21 2 2 0 012.11 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92v2z"/></svg>Call</button>
+    </div>
+    <h3 style="font-size:15px;font-weight:700;color:var(--t1);margin-bottom:11px">Listings by this Provider</h3>
+    <div id="pp-lst-grid" style="display:flex;flex-direction:column;gap:11px"></div>
+  </div>
+</div>
+
+<!-- ════ CHAT ════ -->
+<div id="pg-chat" class="page" style="background:var(--bg)">
+  <div style="background:#fff;padding:14px 18px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50">
+    <button class="bk" onclick="back()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--navy),var(--blue));display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;flex-shrink:0;overflow:hidden" id="chat-pv-av">EN</div>
+    <div style="flex:1"><h3 style="font-size:15px;font-weight:700;color:var(--t1)" id="chat-pv-name">Emmanuel Ngwa</h3><span style="font-size:12px;color:var(--green);font-weight:500">🟢 Online</span></div>
+    <button style="width:35px;height:35px;border-radius:9px;border:1.5px solid var(--border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--t2)" onclick="toast('Calling...')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.8 19.8 0 01.1 1.21 2 2 0 012.11 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92v2z"/></svg></button>
+  </div>
+  <div style="flex:1;padding:14px 18px;display:flex;flex-direction:column;gap:11px;overflow-y:auto;padding-bottom:80px" id="chat-msgs">
+    <div style="text-align:center;font-size:12px;color:var(--t4);padding:9px 0">Today</div>
+    <div class="msg r"><div class="bubble">Hello! I saw your listing on NjangaRent. Is the 3-bedroom apartment in Bonduma still available?</div><span class="msg-t">09:14 AM</span></div>
+    <div class="msg s"><div class="bubble">Yes it is still available! Would you like to schedule a viewing?</div><span class="msg-t">09:16 AM</span></div>
+    <div class="msg r"><div class="bubble">That sounds great! Can we do this weekend? Does the rent include water and electricity?</div><span class="msg-t">09:18 AM</span></div>
+    <div class="msg s"><div class="bubble">Water is included. Electricity is separate. How about Saturday at 10 AM?</div><span class="msg-t">09:20 AM</span></div>
+    <div class="msg r"><div class="bubble">Perfect! Saturday works. What is the exact address?</div><span class="msg-t">09:22 AM</span></div>
+    <div class="msg s"><div class="bubble">Bonduma Junction, behind the MTN building. I will share the pin Saturday morning 📍</div><span class="msg-t">09:24 AM</span></div>
+  </div>
+  <div style="position:sticky;bottom:calc(var(--bnav));background:#fff;padding:11px 15px;display:flex;gap:9px;align-items:center;border-top:1px solid var(--border)">
+    <input type="text" id="chat-inp" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMsg()" style="flex:1;padding:9px 13px;border-radius:var(--rfull);border:1.5px solid var(--border);font-family:var(--font);font-size:14px;outline:none;background:var(--bg)">
+    <button onclick="sendMsg()" style="width:38px;height:38px;border-radius:50%;background:var(--navy);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;transition:.2s"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+  </div>
+</div>
+
+<!-- ════ CHECKOUT ════ -->
+<div id="pg-checkout" class="page" style="background:var(--bg);height:100vh;max-height:100vh;overflow:hidden">
+  <!-- Fixed header -->
+  <div style="flex-shrink:0;background:linear-gradient(155deg,#0B1D78,#1E3FAE);padding:48px 20px 20px">
+    <div style="display:flex;align-items:center;gap:11px;margin-bottom:8px">
+      <button style="width:35px;height:35px;border-radius:10px;background:rgba(255,255,255,.15);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0" onclick="back()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <div><h1 style="font-size:20px;font-weight:800;color:#fff;line-height:1.2">Payment Checkout</h1><p style="font-size:13px;color:rgba(255,255,255,.7);margin-top:2px">Secure payment via MTN Mobile Money</p></div>
+    </div>
+  </div>
+
+  <!-- Scrollable content — fills all space between header and button -->
+  <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 20px 8px" id="co-scroll">
+
+    <!-- Order Summary -->
+    <div style="background:#fff;border-radius:var(--r16);padding:15px;margin-bottom:13px;box-shadow:var(--sh-sm)">
+      <h3 style="font-size:14px;font-weight:700;color:var(--t1);margin-bottom:11px">Order Summary</h3>
+      <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--t2);padding:5px 0"><span id="co-prop">Property</span><span id="co-monthly">-</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--t2);padding:5px 0">
+        <span>Duration</span>
+        <select style="border:none;font-family:var(--font);font-size:13px;color:var(--t2);outline:none;cursor:pointer;background:transparent;padding:4px 0" id="co-dur" onchange="updTotal()">
+          <option value="1">1 Month</option><option value="3">3 Months</option><option value="6">6 Months</option><option value="12">1 Year</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--t2);padding:5px 0"><span>Service Fee (2%)</span><span id="co-fee">-</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);margin-top:7px;padding-top:11px">
+        <span style="font-weight:700;color:var(--t1);font-size:16px">Total Due</span>
+        <span style="color:var(--accent);font-size:20px;font-weight:800" id="co-total">-</span>
+      </div>
+    </div>
+
+    <!-- Payment Method -->
+    <div style="background:#fff;border-radius:var(--r16);padding:15px;margin-bottom:13px;box-shadow:var(--sh-sm)">
+      <h3 style="font-size:14px;font-weight:700;color:var(--t1);margin-bottom:11px">Payment Method</h3>
+      <div id="po-momo" onclick="selPm('momo')" style="display:flex;align-items:center;gap:11px;padding:12px;border:1.5px solid var(--accent);border-radius:var(--r12);cursor:pointer;background:#FFF7ED;margin-bottom:8px;transition:.2s">
+        <div style="width:42px;height:42px;border-radius:var(--r12);background:linear-gradient(135deg,#FFDE00,#F8A200);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📱</div>
+        <div style="flex:1"><strong style="font-size:14px;font-weight:700;color:var(--t1);display:block">MTN Mobile Money</strong><span style="font-size:12px;color:var(--t3)">Fast &amp; secure mobile payment</span></div>
+        <div id="radio-momo" style="width:20px;height:20px;border-radius:50%;border:2px solid var(--accent);background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="width:8px;height:8px;border-radius:50%;background:#fff;display:block"></span></div>
+      </div>
+      <div id="po-om" onclick="selPm('om')" style="display:flex;align-items:center;gap:11px;padding:12px;border:1.5px solid var(--border);border-radius:var(--r12);cursor:pointer;transition:.2s">
+        <div style="width:42px;height:42px;border-radius:var(--r12);background:linear-gradient(135deg,#f97316,#ea580c);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🍊</div>
+        <div style="flex:1"><strong style="font-size:14px;font-weight:700;color:var(--t1);display:block">Orange Money</strong><span style="font-size:12px;color:var(--t3)">Pay with Orange Money</span></div>
+        <div id="radio-om" style="width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0"></div>
+      </div>
+    </div>
+
+    <!-- MTN MoMo Details -->
+    <div id="momo-sect" style="background:#fff;border-radius:var(--r16);padding:15px;margin-bottom:13px;box-shadow:var(--sh-sm)">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+        <div style="width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,#FFDE00,#F8A200);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📱</div>
+        <div><strong style="font-size:14px;font-weight:700;color:var(--t1);display:block">MTN Mobile Money</strong><span style="font-size:12px;color:var(--t3)">Cameroon (CM) · +237</span></div>
+      </div>
+      <div class="ig" style="margin-bottom:10px">
+        <label class="lbl">MTN Phone Number</label>
+        <div class="ph-wrap"><div class="cc">🇨🇲 +237</div><input type="tel" class="inp" placeholder="6XX XXX XXX" id="momo-ph" style="flex:1"></div>
+        <span style="font-size:11px;color:var(--t4);margin-top:4px;display:block">The MTN number linked to your MoMo wallet</span>
+      </div>
+      <div style="background:var(--bg);border-radius:var(--r12);padding:10px;font-size:12px;color:var(--t3)">
+        <strong style="display:block;margin-bottom:4px;color:var(--t2)">How it works:</strong>
+        <ol style="padding-left:15px;line-height:1.85"><li>Enter your MTN number above</li><li>You receive a push notification</li><li>Enter your MoMo PIN to confirm</li><li>Transaction completes instantly</li></ol>
+      </div>
+    </div>
+
+    <!-- Security badge -->
+    <div style="display:flex;align-items:center;gap:8px;padding:10px 13px;background:var(--green-lt);border-radius:var(--r12);margin-bottom:8px">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span style="font-size:12px;color:var(--green);font-weight:500">Protected by 256-bit SSL encryption</span>
+    </div>
+
+  </div><!-- /scroll -->
+
+  <!-- Pay button — always pinned to bottom, never scrolls away -->
+  <div style="flex-shrink:0;background:#fff;padding:14px 20px 20px;border-top:1px solid var(--border);box-shadow:0 -4px 16px rgba(0,0,0,.06)">
+    <button class="btn btn-ac btn-w btn-lg" onclick="initPay()" style="font-size:16px;letter-spacing:.02em">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Pay <span id="co-paybtn">-</span>
+    </button>
+  </div>
+</div>
+
+<!-- ════ SUCCESS + RECEIPT ════ -->
+<div id="pg-success" class="page" style="background:#fff">
+  <div class="scroll">
+    <div style="padding:22px 20px 100px;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%">
+      <div style="align-self:flex-start"><button class="bk" onclick="go('home')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button></div>
+      <div style="width:96px;height:96px;border-radius:50%;background:var(--green-lt);display:flex;align-items:center;justify-content:center;animation:bnc .6s cubic-bezier(.34,1.56,.64,1)">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div style="font-size:25px;font-weight:800;color:var(--t1)">Payment Successful!</div>
+      <p style="font-size:15px;color:var(--t3);line-height:1.65;text-align:center;max-width:280px">Your rent has been processed via MTN Mobile Money.</p>
+      <div class="receipt" id="receipt">
+        <div class="rc-hd"><div style="font-size:22px;margin-bottom:7px">🧾</div><h3>NjangaRent Receipt</h3><p id="rc-date">-</p></div>
+        <div class="rc-body">
+          <div class="rc-row"><span>Property</span><span id="rc-prop">-</span></div>
+          <div class="rc-row"><span>Provider</span><span id="rc-prov">-</span></div>
+          <div class="rc-row"><span>Duration</span><span id="rc-dur">-</span></div>
+          <div class="rc-row"><span>Method</span><span id="rc-meth">-</span></div>
+          <div class="rc-row"><span>Phone</span><span id="rc-phone">-</span></div>
+          <div class="rc-row"><span>Service Fee</span><span id="rc-fee">-</span></div>
+        </div>
+        <div class="rc-tot"><span>Total Paid</span><span id="rc-total">-</span></div>
+        <div class="rc-ref"><p>Transaction Reference</p><strong id="rc-ref">-</strong></div>
+      </div>
+      <div style="display:flex;gap:10px;width:100%;flex-wrap:wrap" class="no-print">
+        <button class="btn btn-ol" style="flex:1;min-width:130px" onclick="window.print()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print</button>
+        <button class="btn btn-pr" style="flex:1;min-width:130px" onclick="dlReceipt()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download</button>
+      </div>
+      <button class="btn btn-ol btn-w no-print" onclick="go('home')">Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ PROVIDER DASHBOARD ════ -->
+<div id="pg-pvdash" class="page" style="background:var(--bg)">
+  <div style="background:#fff;padding:52px 20px 18px;border-bottom:1px solid var(--border)">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><h1 style="font-size:21px;font-weight:800;color:var(--t1);margin-bottom:3px">My Dashboard 📊</h1><p style="font-size:14px;color:var(--t3)" id="dash-welcome">Welcome back</p></div>
+      <button class="btn btn-ac btn-sm" id="dash-add-btn" onclick="checkProviderAdd()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Listing</button>
+    </div>
+  </div>
+  <div id="pv-status-area"></div>
+  <div style="overflow-y:auto;flex:1;padding-bottom:calc(var(--bnav)+12px)">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:18px 20px 0">
+      <div style="background:#fff;border-radius:var(--r16);padding:15px;box-shadow:var(--sh-sm)"><div style="width:38px;height:38px;border-radius:11px;background:#EEF2FF;font-size:18px;display:flex;align-items:center;justify-content:center;margin-bottom:9px">🏠</div><div style="font-size:23px;font-weight:800;color:var(--t1)" id="dash-lst-cnt">0</div><div style="font-size:12px;color:var(--t3)">Active Listings</div></div>
+      <div style="background:#fff;border-radius:var(--r16);padding:15px;box-shadow:var(--sh-sm)"><div style="width:38px;height:38px;border-radius:11px;background:var(--green-lt);font-size:18px;display:flex;align-items:center;justify-content:center;margin-bottom:9px">💰</div><div style="font-size:23px;font-weight:800;color:var(--t1)">285K</div><div style="font-size:12px;color:var(--t3)">FCFA Revenue</div></div>
+      <div style="background:#fff;border-radius:var(--r16);padding:15px;box-shadow:var(--sh-sm)"><div style="width:38px;height:38px;border-radius:11px;background:#FFF7ED;font-size:18px;display:flex;align-items:center;justify-content:center;margin-bottom:9px">👁️</div><div style="font-size:23px;font-weight:800;color:var(--t1)">1.4K</div><div style="font-size:12px;color:var(--t3)">Listing Views</div></div>
+      <div style="background:#fff;border-radius:var(--r16);padding:15px;box-shadow:var(--sh-sm)"><div style="width:38px;height:38px;border-radius:11px;background:#FEF3C7;font-size:18px;display:flex;align-items:center;justify-content:center;margin-bottom:9px">⭐</div><div style="font-size:23px;font-weight:800;color:var(--t1)">4.8</div><div style="font-size:12px;color:var(--t3)">Avg Rating</div></div>
+    </div>
+    <div style="background:#fff;border-radius:var(--r16);padding:15px;margin:14px 20px 0;box-shadow:var(--sh-sm)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:13px"><h3 style="font-size:15px;font-weight:700;color:var(--t1)">Monthly Revenue</h3><span style="font-size:12px;color:var(--t3)">2026</span></div>
+      <div style="display:flex;align-items:flex-end;gap:7px;height:90px" id="rev-chart"></div>
+    </div>
+    <div style="background:#fff;border-radius:var(--r16);overflow:hidden;margin:14px 20px 0;box-shadow:var(--sh-sm)">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between"><h3 style="font-size:15px;font-weight:700;color:var(--t1)">My Listings</h3><button class="btn btn-pr btn-sm" onclick="checkProviderAdd()">+ Add</button></div>
+      <div id="dash-lst"></div>
+    </div>
+    <div style="background:#fff;border-radius:var(--r16);overflow:hidden;margin:14px 20px 14px;box-shadow:var(--sh-sm)">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border)"><h3 style="font-size:15px;font-weight:700;color:var(--t1)">Recent Payments</h3></div>
+      <div id="dash-pay"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ADD LISTING ════ -->
+<div id="pg-addlist" class="page" style="background:var(--bg)">
+  <div style="background:#fff;padding:16px 18px;display:flex;align-items:center;gap:11px;position:sticky;top:0;z-index:50;border-bottom:1px solid var(--border)">
+    <button class="bk" onclick="back()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <h2 style="font-size:17px;font-weight:700;color:var(--t1)">Add New Listing</h2>
+  </div>
+  <div style="overflow-y:auto;flex:1;padding:0 18px 100px">
+    <div style="display:flex;gap:4px;margin:14px 0 12px">
+      <div style="flex:1;height:4px;border-radius:2px;transition:.3s" id="ps1"></div>
+      <div style="flex:1;height:4px;border-radius:2px;transition:.3s" id="ps2"></div>
+      <div style="flex:1;height:4px;border-radius:2px;transition:.3s" id="ps3"></div>
+    </div>
+    <p style="font-size:12px;color:var(--t3);margin-bottom:16px" id="al-lbl">Step 1 of 3: Property Details</p>
+    <div id="al-s1">
+      <div class="ig"><label class="lbl">Property Title</label><input type="text" class="inp" placeholder="e.g. Modern 2BR Apartment in Molyko" id="al-title"></div>
+      <div class="ig"><label class="lbl">Property Type</label><select class="inp" id="al-type"><option value="">Select type...</option><option>Apartment</option><option>House</option><option>Studio</option><option>Self-Contain</option><option>Villa</option></select></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+        <div class="ig"><label class="lbl">Bedrooms</label><input type="number" class="inp" placeholder="2" min="0" id="al-beds"></div>
+        <div class="ig"><label class="lbl">Bathrooms</label><input type="number" class="inp" placeholder="1" min="0" id="al-baths"></div>
+      </div>
+      <div class="ig"><label class="lbl">Monthly Rent (FCFA)</label><input type="number" class="inp" placeholder="75000" id="al-price"></div>
+      <div class="ig"><label class="lbl">Size (m²)</label><input type="number" class="inp" placeholder="70" id="al-size"></div>
+      <div class="ig"><label class="lbl">Neighborhood / Location</label><input type="text" class="inp" placeholder="e.g. Molyko, Buea" id="al-loc"></div>
+      <div class="ig"><label class="lbl">Description</label><textarea class="inp" rows="4" placeholder="Describe your property..." id="al-desc"></textarea></div>
+    </div>
+    <div id="al-s2" style="display:none">
+      <div class="photo-drop" id="al-photo-drop" onclick="document.getElementById('al-photo-input').click()">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <h4>Upload Property Photos</h4><p>JPG, PNG — Up to 10 photos, 5MB each</p>
+      </div>
+      <input type="file" id="al-photo-input" accept="image/*" multiple style="display:none" onchange="previewListingPhotos(event)">
+      <div id="al-photo-previews" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>
+      <div class="ig"><label class="lbl">Amenities</label><div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:7px" id="al-amen"></div></div>
+    </div>
+    <div id="al-s3" style="display:none">
+      <div class="ig"><label class="lbl">Full Address</label><input type="text" class="inp" placeholder="Street, Neighborhood, City" id="al-addr"></div>
+      <div style="height:200px;border-radius:var(--r16);overflow:hidden;background:linear-gradient(135deg,#c8dced,#dde8f4);margin-bottom:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--t3);font-size:13px">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>Map Preview<span style="font-size:11px;color:var(--t4)">Google Maps API key required</span>
+      </div>
+      <div class="ig"><label class="lbl">Availability Date</label><input type="date" class="inp" id="al-avail"></div>
+      <div class="ig">
+        <label class="lbl">Furnished Status</label>
+        <select class="inp" id="al-furnished"><option>Furnished</option><option>Semi-Furnished</option><option>Unfurnished</option></select>
+      </div>
+      <div class="ig"><label class="lbl">MTN MoMo Number (for rent payments)</label><div class="ph-wrap"><div class="cc">🇨🇲 +237</div><input type="tel" class="inp" placeholder="Your MoMo number" style="flex:1" id="al-momo"></div></div>
+    </div>
+  </div>
+  <div style="position:sticky;bottom:0;background:#fff;padding:13px 18px;border-top:1px solid var(--border);display:flex;gap:9px">
+    <button class="btn btn-ol" style="flex:1;display:none" id="al-prev" onclick="alPrev()">Previous</button>
+    <button class="btn btn-pr" style="flex:2" id="al-next" onclick="alNext()">Next: Photos</button>
+  </div>
+</div>
+
+<!-- ════ GET VERIFIED ════ -->
+<div id="pg-verify" class="page" style="background:var(--bg)">
+  <div style="background:linear-gradient(155deg,#0B1D78,#1E3FAE);padding:52px 20px 30px;text-align:center;position:relative">
+    <button style="position:absolute;top:52px;left:20px;width:35px;height:35px;border-radius:9px;background:rgba(255,255,255,.15);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff" onclick="back()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+    <div style="width:78px;height:78px;border-radius:20px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:34px">🛡️</div>
+    <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:7px">Get Verified</h1>
+    <p style="font-size:14px;color:rgba(255,255,255,.7)">Verified providers get 3× more enquiries</p>
+  </div>
+  <div style="padding:16px 18px;flex:1;overflow-y:auto;padding-bottom:calc(var(--bnav)+12px)">
+    <div style="background:#fff;border-radius:var(--r16);padding:14px;box-shadow:var(--sh-sm);margin-bottom:11px;display:flex;gap:12px;align-items:center"><div style="width:34px;height:34px;border-radius:10px;background:var(--blue-lt);color:var(--navy);font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div><div><h4 style="font-size:14px;font-weight:700;color:var(--t1)">National ID Verification</h4><p style="font-size:12px;color:var(--t3);margin-top:2px">Upload a clear photo of your Cameroonian National ID</p></div></div>
+    <div style="background:#fff;border-radius:var(--r16);padding:14px;box-shadow:var(--sh-sm);margin-bottom:11px;display:flex;gap:12px;align-items:center"><div style="width:34px;height:34px;border-radius:10px;background:var(--blue-lt);color:var(--navy);font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div><div><h4 style="font-size:14px;font-weight:700;color:var(--t1)">Phone Verification</h4><p style="font-size:12px;color:var(--t3);margin-top:2px">Verify your MTN or Orange number with an OTP</p></div></div>
+    <div style="background:#fff;border-radius:var(--r16);padding:14px;box-shadow:var(--sh-sm);margin-bottom:11px;display:flex;gap:12px;align-items:center"><div style="width:34px;height:34px;border-radius:10px;background:var(--blue-lt);color:var(--navy);font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div><div><h4 style="font-size:14px;font-weight:700;color:var(--t1)">Property Documents</h4><p style="font-size:12px;color:var(--t3);margin-top:2px">Proof of ownership or agency authorization letter</p></div></div>
+    <div style="background:#fff;border-radius:var(--r16);padding:14px;box-shadow:var(--sh-sm);margin-bottom:16px;display:flex;gap:12px;align-items:center"><div style="width:34px;height:34px;border-radius:10px;background:var(--blue-lt);color:var(--navy);font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">4</div><div><h4 style="font-size:14px;font-weight:700;color:var(--t1)">Admin Review (24–48 hrs)</h4><p style="font-size:12px;color:var(--t3);margin-top:2px">We review your documents and activate your badge</p></div></div>
+    <div class="photo-drop" style="margin-bottom:11px" onclick="document.getElementById('vfy-id-inp').click()">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="var(--t3)" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/></svg>
+      <h4>Upload National ID</h4><p>Front and back sides required</p>
+    </div>
+    <input type="file" id="vfy-id-inp" accept="image/*" style="display:none" onchange="toast('ID uploaded successfully!','ok')">
+    <button class="btn btn-pr btn-w btn-lg" onclick="submitVerification()">Submit for Verification</button>
+  </div>
+</div>
+
+<!-- ════ PROFILE (with photo upload) ════ -->
+<div id="pg-profile" class="page" style="background:var(--bg)">
+  <div style="background:linear-gradient(155deg,#0B1D78,#1E3FAE);padding:52px 20px 76px;text-align:center">
+    <input type="file" id="profile-photo-inp" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
+    <div class="profile-photo-wrap" onclick="document.getElementById('profile-photo-inp').click()">
+      <img id="pf-photo-img" src="" alt="" style="display:none;width:84px;height:84px;border-radius:20px;object-fit:cover;border:3px solid rgba(255,255,255,.3)">
+      <div id="pf-photo-ic" class="profile-photo-ic" style="border:3px solid rgba(255,255,255,.3)" id2="pf-av">EN</div>
+      <div class="profile-photo-edit">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </div>
+    </div>
+    <div style="font-size:22px;font-weight:800;color:#fff" id="pf-name">User</div>
+    <div style="font-size:14px;color:rgba(255,255,255,.7);margin-top:3px" id="pf-ph"></div>
+    <div style="display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <div class="badge" style="background:rgba(255,255,255,.15);color:#fff" id="pf-type-badge">🏠 Renter</div>
+      <div id="pf-verified-badge" style="display:none" class="vbadge" style="background:rgba(16,185,129,.2);padding:4px 10px;border-radius:20px;color:#6EE7B7"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Verified</div>
+    </div>
+    <p style="font-size:12px;color:rgba(255,255,255,.5);margin-top:8px">Tap photo to update</p>
+  </div>
+  <div style="padding:18px 20px;margin-top:-44px;overflow-y:auto;padding-bottom:calc(var(--bnav)+20px)">
+    <div id="pf-provider-section" style="display:none">
+      <div class="slist">
+        <div class="sit" onclick="go('pvdash')"><div class="sit-ic" style="background:#EEF2FF">📊</div><div class="sit-inf" style="flex:1"><h4>My Dashboard</h4><span>Listings, revenue &amp; analytics</span></div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+        <div class="sit" onclick="checkProviderAdd()"><div class="sit-ic" style="background:var(--green-lt)">➕</div><div class="sit-inf" style="flex:1"><h4>Add Listing</h4><span>List a new property</span></div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+        <div class="sit" onclick="go('verify')"><div class="sit-ic" style="background:#FFF7ED">🛡️</div><div class="sit-inf" style="flex:1"><h4>Get Verified</h4><span>Build trust with renters</span></div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+    </div>
+    <div class="slist">
+      <div class="sit" onclick="openEditProfile()"><div class="sit-ic" style="background:#EEF2FF">✏️</div><div class="sit-inf" style="flex:1"><h4>Edit Profile</h4><span>Update your name, phone, email</span></div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+      <div class="sit" onclick="toast('Payment history coming soon!')"><div class="sit-ic" style="background:#FEF3C7">💳</div><div class="sit-inf" style="flex:1"><h4>Payment History</h4><span>View all transactions</span></div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+      <div class="sit" onclick="toast('Saved listings coming soon!')"><div class="sit-ic" style="background:var(--red-lt)">❤️</div><div class="sit-inf" style="flex:1"><h4>Saved Listings</h4><span>Your favourited properties</span></div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+      <div class="sit" onclick="toast('Notifications coming soon!')"><div class="sit-ic" style="background:#EEF2FF">🔔</div><div class="sit-inf" style="flex:1"><h4>Notifications</h4><span>Manage alerts &amp; updates</span></div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+      <div class="sit" onclick="toast('Help &amp; support coming soon!')"><div class="sit-ic" style="background:var(--green-lt)">❓</div><div class="sit-inf" style="flex:1"><h4>Help &amp; Support</h4><span>FAQ, contact, report issue</span></div><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+    </div>
+    <button class="btn btn-ol btn-w" style="color:var(--red);border-color:var(--red)" onclick="doSignOut()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out
+    </button>
+  </div>
+</div>
+
+</div><!-- /#app -->
+
+<!-- ════════════════════ ADMIN LOGIN ════════════════════ -->
+<div id="adm-login">
+  <div class="adm-lb">
+    <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:8px">
+      <div style="width:42px;height:42px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 42 42" fill="none"><path d="M21 4L38 14.5V27.5L21 38L4 27.5V14.5L21 4Z" fill="white" opacity=".9"/></svg></div>
+      <span style="font-size:24px;font-weight:800;color:var(--navy)">NjangaRent</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:6px;background:var(--blue-lt);color:var(--blue);padding:6px 14px;border-radius:var(--rfull);font-size:12px;font-weight:700;margin:0 auto 22px;width:fit-content">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Admin Access Only
+    </div>
+    <h2 style="font-size:22px;font-weight:800;color:var(--t1);text-align:center;margin-bottom:4px">Admin Sign In</h2>
+    <p style="font-size:14px;color:var(--t3);text-align:center;margin-bottom:22px">Manage the NjangaRent platform</p>
+    <div class="ig"><label class="lbl">Admin Email</label><input type="email" class="inp" id="adm-email" placeholder="admin@njangarent.cm"></div>
+    <div class="ig">
+      <label class="lbl">Password</label>
+      <div class="inp-wrap">
+        <input type="password" class="inp" id="adm-pw" placeholder="Admin password" onkeydown="if(event.key==='Enter')doAdminLogin()">
+        <button class="eye-btn" onclick="toggleEye('adm-pw',this)" tabindex="-1" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="field-err" id="adm-err"></div>
+    </div>
+    <button class="btn btn-pr btn-w btn-lg" onclick="doAdminLogin()" style="margin-bottom:12px">Sign In to Admin Panel</button>
+    <button class="btn btn-gh btn-w" onclick="backToApp()">← Back to App</button>
+    <p style="text-align:center;font-size:11px;color:var(--t4);margin-top:16px">Credentials: admin@njangarent.cm / Admin@2026</p>
+  </div>
+</div>
+
+<!-- ════════════════════ ADMIN APP ════════════════════ -->
+<div id="adm-app">
+  <aside class="adm-sb">
+    <div class="adm-sb-logo">
+      <div class="adm-sb-logo-ic"><svg width="20" height="20" viewBox="0 0 42 42" fill="none"><path d="M21 4L38 14.5V27.5L21 38L4 27.5V14.5L21 4Z" fill="white" opacity=".9"/></svg></div>
+      <div><strong>NjangaRent</strong><small>Admin Panel</small></div>
+    </div>
+    <nav class="adm-nav">
+      <button class="ani on" onclick="admPg('overview')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Overview</button>
+      <button class="ani" onclick="admPg('verifications')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Verifications<span class="ani-badge" id="adm-pend-cnt">3</span></button>
+      <button class="ani" onclick="admPg('listings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>All Listings</button>
+      <button class="ani" onclick="admPg('users')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>All Users</button>
+      <button class="ani" onclick="admPg('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings</button>
+    </nav>
+    <div class="adm-sb-footer">
+      <div class="adm-sb-user"><div class="adm-sb-user-av">AD</div><div><p>Super Admin</p><span>admin@njangarent.cm</span></div></div>
+      <button class="btn btn-gh" style="color:rgba(255,255,255,.6);padding:8px 12px;font-size:13px;width:100%;justify-content:flex-start;gap:8px;border-radius:var(--r8)" onclick="backToApp()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Back to App</button>
+    </div>
+  </aside>
+  <div class="adm-main">
+    <div class="adm-tb">
+      <div><h1 id="adm-tb-title">Overview</h1><p id="adm-tb-sub">NjangaRent · May 2026</p></div>
+      <div style="display:flex;align-items:center;gap:10px"><div class="badge b-gr">● Live</div><button class="btn btn-sm btn-pr" onclick="admPg('verifications')">Pending <span class="ani-badge" id="adm-tb-cnt" style="margin-left:4px">3</span></button></div>
+    </div>
+    <div class="adm-content">
+      <!-- OVERVIEW -->
+      <div class="adm-pg active" id="adm-overview">
+        <div class="adm-stats">
+          <div class="adm-stc"><div class="adm-stc-ic" style="background:#EEF2FF">👥</div><div class="adm-stc-n" id="ov-users">0</div><div class="adm-stc-l">Total Users</div><div class="adm-stc-ch">↑ 48 this week</div></div>
+          <div class="adm-stc"><div class="adm-stc-ic" style="background:var(--green-lt)">🏢</div><div class="adm-stc-n" id="ov-providers">0</div><div class="adm-stc-l">Active Providers</div><div class="adm-stc-ch">↑ 2 this month</div></div>
+          <div class="adm-stc"><div class="adm-stc-ic" style="background:#FFF7ED">🏠</div><div class="adm-stc-n" id="ov-listings">0</div><div class="adm-stc-l">Total Listings</div><div class="adm-stc-ch">↑ 23 this week</div></div>
+          <div class="adm-stc"><div class="adm-stc-ic" style="background:#FEF3C7">💰</div><div class="adm-stc-n">12.4M</div><div class="adm-stc-l">FCFA Processed</div><div class="adm-stc-ch">↑ 18% this month</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:20px">
+          <div style="background:#fff;border-radius:var(--r16);padding:20px;box-shadow:var(--sh-sm)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h3 style="font-size:15px;font-weight:700;color:var(--t1)">Revenue 2026 (M FCFA)</h3><span class="badge b-gr">+18.3%</span></div>
+            <div class="adm-chart-row" id="adm-rev-chart"></div>
+          </div>
+          <div style="background:#fff;border-radius:var(--r16);padding:20px;box-shadow:var(--sh-sm)">
+            <h3 style="font-size:15px;font-weight:700;color:var(--t1);margin-bottom:14px">Pending Actions</h3>
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg);border-radius:var(--r12);cursor:pointer" onclick="admPg('verifications')"><span style="font-size:13px;color:var(--t2)">🛡️ Verifications</span><span class="badge b-ye" id="ov-pend-cnt">3 pending</span></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg);border-radius:var(--r12)"><span style="font-size:13px;color:var(--t2)">🏠 New Listings</span><span class="badge b-bl">8 to review</span></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg);border-radius:var(--r12)"><span style="font-size:13px;color:var(--t2)">⚠️ Reports</span><span class="badge b-rd">2 flagged</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="adm-tbl"><div class="adm-tbl-hd"><h3>Recent Provider Applications</h3><button class="btn btn-sm btn-pr" onclick="admPg('verifications')">Review All</button></div><div id="adm-recent-pvs"></div></div>
+      </div>
+      <!-- VERIFICATIONS -->
+      <div class="adm-pg" id="adm-verifications">
+        <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap">
+          <div style="flex:1;min-width:110px;background:#fff;border-radius:var(--r12);padding:14px;box-shadow:var(--sh-sm);text-align:center"><div style="font-size:22px;font-weight:800;color:var(--yellow)" id="pend-count">3</div><div style="font-size:12px;color:var(--t3)">Pending</div></div>
+          <div style="flex:1;min-width:110px;background:#fff;border-radius:var(--r12);padding:14px;box-shadow:var(--sh-sm);text-align:center"><div style="font-size:22px;font-weight:800;color:var(--green)" id="appr-count">6</div><div style="font-size:12px;color:var(--t3)">Approved</div></div>
+          <div style="flex:1;min-width:110px;background:#fff;border-radius:var(--r12);padding:14px;box-shadow:var(--sh-sm);text-align:center"><div style="font-size:22px;font-weight:800;color:var(--red)" id="rej-count">1</div><div style="font-size:12px;color:var(--t3)">Rejected</div></div>
+        </div>
+        <div class="adm-tbl">
+          <div class="adm-tbl-hd"><h3>Provider Applications</h3><input type="text" placeholder="Search..." style="padding:7px 12px;border:1.5px solid var(--border);border-radius:var(--r8);font-family:var(--font);font-size:13px;outline:none;width:200px" oninput="filterAdmPvs(this.value)"></div>
+          <div id="adm-pv-list"></div>
+        </div>
+      </div>
+      <!-- VERIFICATION DETAIL -->
+      <div class="adm-pg" id="adm-vfy-detail">
+        <button class="btn btn-gh" style="margin-bottom:16px;padding:8px 0;gap:6px" onclick="admPg('verifications')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back to Applications</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div>
+            <div class="vfy-card">
+              <h3>Provider Information</h3>
+              <div style="display:flex;align-items:center;gap:13px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border-lt)">
+                <div id="vd-av" style="width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:700;flex-shrink:0;overflow:hidden">AB</div>
+                <div><div style="font-size:17px;font-weight:800;color:var(--t1)" id="vd-name">-</div><div style="font-size:13px;color:var(--accent);font-weight:600" id="vd-type">-</div></div>
+              </div>
+              <div class="info-grid" style="margin-bottom:0">
+                <div class="info-item"><label>Phone</label><p id="vd-phone">-</p></div>
+                <div class="info-item"><label>Email</label><p id="vd-email">-</p></div>
+                <div class="info-item"><label>Location</label><p id="vd-loc">-</p></div>
+                <div class="info-item"><label>Submitted</label><p id="vd-date">-</p></div>
+                <div class="info-item"><label>ID Type</label><p id="vd-idtype">-</p></div>
+                <div class="info-item"><label>ID Number</label><p id="vd-idnum">-</p></div>
+              </div>
+            </div>
+            <div class="vfy-card">
+              <h3>Admin Action</h3>
+              <div class="ig"><label class="lbl">Notes (optional)</label><textarea class="inp" rows="3" placeholder="Add notes for this provider..." id="vd-notes"></textarea></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <button class="btn btn-gr btn-w" onclick="approveProvider()" id="vd-approve-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Approve</button>
+                <button class="btn btn-rd btn-w" onclick="openRejectModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Reject</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="vfy-card">
+              <h3>Submitted ID Document</h3>
+              <div class="id-sim">
+                <div style="position:relative;text-align:center;z-index:1;padding:16px">
+                  <div style="font-size:40px;margin-bottom:10px">🪪</div>
+                  <div style="font-size:11px;color:rgba(255,255,255,.6);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px" id="vd-idtype2">National ID Card</div>
+                  <div style="font-size:17px;font-weight:800;color:#fff" id="vd-name2">-</div>
+                  <div style="margin-top:10px;padding:5px 14px;background:rgba(255,255,255,.15);border-radius:20px;display:inline-block;letter-spacing:2px;font-size:13px;color:rgba(255,255,255,.85)" id="vd-idnum2">000 000 000</div>
+                  <div style="margin-top:8px;font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.05em">REPUBLIC OF CAMEROON</div>
+                </div>
+              </div>
+              <!-- Show actual uploaded photo if available -->
+              <div id="vd-actual-photo" style="display:none;margin-bottom:14px"><img id="vd-photo-img" style="width:100%;border-radius:var(--r12);object-fit:cover;max-height:200px"></div>
+              <div style="background:var(--blue-lt);border-radius:var(--r12);padding:12px"><p style="font-size:12px;color:var(--blue)">ℹ️ In production, the actual uploaded ID photo displays here. Integrate AWS S3 or Cloudinary for real file storage.</p></div>
+            </div>
+            <div class="vfy-card">
+              <h3>Current Status</h3>
+              <div id="vd-status-area"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ALL LISTINGS -->
+      <div class="adm-pg" id="adm-listings">
+        <div class="adm-tbl">
+          <div class="adm-tbl-hd"><h3>All Listings</h3><div style="display:flex;gap:8px"><input type="text" placeholder="Search..." style="padding:7px 12px;border:1.5px solid var(--border);border-radius:var(--r8);font-family:var(--font);font-size:13px;outline:none"><button class="btn btn-sm btn-pr" onclick="toast('Exported!','ok')">Export CSV</button></div></div>
+          <div id="adm-all-listings"></div>
+        </div>
+      </div>
+      <!-- ALL USERS -->
+      <div class="adm-pg" id="adm-users">
+        <div class="adm-tbl">
+          <div class="adm-tbl-hd"><h3>All Users</h3><div style="display:flex;gap:8px"><input type="text" placeholder="Search..." style="padding:7px 12px;border:1.5px solid var(--border);border-radius:var(--r8);font-family:var(--font);font-size:13px;outline:none"><button class="btn btn-sm btn-pr" onclick="toast('Exported!','ok')">Export CSV</button></div></div>
+          <div id="adm-all-users"></div>
+        </div>
+      </div>
+      <!-- SETTINGS -->
+      <div class="adm-pg" id="adm-settings">
+        <div style="max-width:680px;display:flex;flex-direction:column;gap:16px">
+          <div style="background:#fff;border-radius:var(--r16);padding:22px;box-shadow:var(--sh-sm)">
+            <h3 style="font-size:16px;font-weight:700;color:var(--t1);margin-bottom:16px">Platform Settings</h3>
+            <div class="ig"><label class="lbl">Platform Name</label><input type="text" class="inp" value="NjangaRent"></div>
+            <div class="ig"><label class="lbl">Support Email</label><input type="email" class="inp" value="hello@njangarent.cm"></div>
+            <div class="ig"><label class="lbl">Service Fee (%)</label><input type="number" class="inp" value="2" min="0" max="10"></div>
+            <button class="btn btn-pr" onclick="toast('Settings saved!','ok')">Save Settings</button>
+          </div>
+          <div style="background:#fff;border-radius:var(--r16);padding:22px;box-shadow:var(--sh-sm)">
+            <h3 style="font-size:16px;font-weight:700;color:var(--t1);margin-bottom:4px">API Integrations</h3>
+            <p style="font-size:13px;color:var(--t3);margin-bottom:16px">Configure third-party services</p>
+            <div class="ig"><label class="lbl">Google Maps API Key</label><input type="text" class="inp" placeholder="AIzaSy..." id="adm-maps-key"></div>
+            <div class="ig"><label class="lbl">Google Sign-In Client ID</label><input type="text" class="inp" placeholder="XXXXX.apps.googleusercontent.com" id="adm-gsi-key"></div>
+            <div class="ig"><label class="lbl">MTN MoMo Subscription Key</label><input type="password" class="inp" placeholder="Never expose this in frontend"></div>
+            <div style="background:var(--blue-lt);border-radius:var(--r12);padding:12px;margin-bottom:14px"><p style="font-size:12px;color:var(--blue)">⚠️ MTN MoMo credentials must only be on your backend server. Never in client-side code.</p></div>
+            <button class="btn btn-pr" onclick="toast('API keys saved!','ok')">Save API Keys</button>
+          </div>
+          <div style="background:#fff;border-radius:var(--r16);padding:22px;box-shadow:var(--sh-sm)">
+            <h3 style="font-size:16px;font-weight:700;color:var(--t1);margin-bottom:14px">Admin Accounts</h3>
+            <div class="adm-tr"><div class="adm-td-av" style="background:var(--navy)">AD</div><div class="adm-td-info"><h4>Super Admin</h4><span>admin@njangarent.cm · Full access</span></div><span class="badge b-gr">Active</span></div>
+            <div style="padding:14px 18px"><button class="btn btn-sm btn-pr" onclick="toast('Add admin coming soon!')">+ Add Admin Account</button></div>
+          </div>
+          <div style="background:var(--red-lt);border-radius:var(--r16);padding:22px">
+            <h3 style="font-size:16px;font-weight:700;color:var(--red);margin-bottom:8px">⚠️ Danger Zone</h3>
+            <p style="font-size:13px;color:var(--t3);margin-bottom:12px">Irreversible actions. Proceed with extreme caution.</p>
+            <button class="btn btn-rd btn-sm" onclick="toast('Requires production confirmation','err')">Clear All Pending Applications</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ MODALS ════════════════════ -->
+<!-- Filter -->
+<div id="flt-modal" class="mover">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <h3 style="font-size:18px;font-weight:800;color:var(--t1);margin-bottom:3px">Filter Listings</h3>
+    <p style="font-size:14px;color:var(--t3);margin-bottom:18px">Narrow down your search</p>
+    <div class="ig"><label class="lbl">Price Range (FCFA/month)</label><div style="display:flex;gap:9px"><input type="number" class="inp" placeholder="Min" style="flex:1" value="15000"><input type="number" class="inp" placeholder="Max" style="flex:1" value="250000"></div></div>
+    <div class="ig"><label class="lbl">Furnished Status</label><div class="chips" style="margin-top:7px" id="flt-furnished"><div class="chip on">Any</div><div class="chip">Furnished</div><div class="chip">Semi-Furnished</div><div class="chip">Unfurnished</div></div></div>
+    <div class="ig"><label class="lbl">Bedrooms</label><div class="chips" style="margin-top:7px" id="flt-beds"><div class="chip on">Any</div><div class="chip">1</div><div class="chip">2</div><div class="chip">3+</div></div></div>
+    <button class="btn btn-pr btn-w" onclick="applyFlt()">Apply Filters</button>
+    <button class="btn btn-gh btn-w" style="margin-top:7px" onclick="closeFlt()">Cancel</button>
+  </div>
+</div>
+
+<!-- MoMo OTP Confirm -->
+<div id="otp-pay-modal" class="mover">
+  <div class="modal" style="text-align:center">
+    <div class="mhandle"></div>
+    <div style="font-size:46px;margin-bottom:11px">📱</div>
+    <h3 style="font-size:18px;font-weight:800;color:var(--t1);margin-bottom:3px">Confirm Payment</h3>
+    <p style="font-size:14px;color:var(--t3);margin-bottom:18px">Push sent to <strong id="otp-ph">+237 6XX XXX XXX</strong>.<br>Enter your MoMo PIN to confirm.</p>
+    <div style="background:var(--bg);border-radius:var(--r12);padding:14px;margin-bottom:18px"><div style="font-size:13px;color:var(--t3);margin-bottom:3px">Amount</div><div style="font-size:27px;font-weight:800;color:var(--accent)" id="otp-amt">-</div></div>
+    <div class="otp-row">
+      <input type="password" maxlength="1" class="otp-i" id="o1" oninput="otpFwd(this,'o2')" inputmode="numeric">
+      <input type="password" maxlength="1" class="otp-i" id="o2" oninput="otpFwd(this,'o3')" inputmode="numeric">
+      <input type="password" maxlength="1" class="otp-i" id="o3" oninput="otpFwd(this,'o4')" inputmode="numeric">
+      <input type="password" maxlength="1" class="otp-i" id="o4" oninput="otpChk()" inputmode="numeric">
+    </div>
+    <button class="btn btn-ac btn-w" onclick="confirmPay()">Confirm Payment</button>
+    <button class="btn btn-gh btn-w" style="margin-top:7px" onclick="closeModal('otp-pay-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- Reject Provider Modal -->
+<div id="rej-modal" class="mover" style="z-index:600">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <h3 style="font-size:18px;font-weight:800;color:var(--t1);margin-bottom:3px">Reject Application</h3>
+    <p style="font-size:14px;color:var(--t3);margin-bottom:18px">Provider will be notified with your reason.</p>
+    <div class="ig"><label class="lbl">Reason for Rejection</label><textarea class="inp" rows="4" placeholder="e.g. ID document is blurry. Please resubmit a clear, well-lit photo of your National ID card..." id="rej-reason"></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <button class="btn btn-rd btn-w" onclick="rejectProvider()">Confirm Rejection</button>
+      <button class="btn btn-ol btn-w" onclick="closeModal('rej-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div id="forgot-modal" class="mover">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <h3 style="font-size:18px;font-weight:800;color:var(--t1);margin-bottom:3px">Reset Password</h3>
+    <p style="font-size:14px;color:var(--t3);margin-bottom:18px">Enter your phone number and we will send a reset code.</p>
+    <div class="ig"><label class="lbl">Phone Number</label><div class="ph-wrap"><div class="cc">🇨🇲 +237</div><input type="tel" class="inp" placeholder="6XX XXX XXX" id="forgot-ph" style="flex:1"></div></div>
+    <button class="btn btn-pr btn-w" onclick="sendResetCode()">Send Reset Code</button>
+    <button class="btn btn-gh btn-w" style="margin-top:7px" onclick="closeModal('forgot-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div id="edit-profile-modal" class="mover">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <h3 style="font-size:18px;font-weight:800;color:var(--t1);margin-bottom:18px">Edit Profile</h3>
+    <div class="ig"><label class="lbl">Full Name</label><input type="text" class="inp" id="ep-name"></div>
+    <div class="ig"><label class="lbl">Phone Number</label><div class="ph-wrap"><div class="cc">🇨🇲 +237</div><input type="tel" class="inp" style="flex:1" id="ep-phone"></div></div>
+    <div class="ig"><label class="lbl">Email</label><input type="email" class="inp" id="ep-email"></div>
+    <button class="btn btn-pr btn-w" onclick="saveProfile()">Save Changes</button>
+    <button class="btn btn-gh btn-w" style="margin-top:7px" onclick="closeModal('edit-profile-modal')">Cancel</button>
+  </div>
+</div>
+
+<style>@keyframes bnc{from{transform:scale(0)}to{transform:scale(1)}}</style>
+
+<script>
+// ═══════════════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════════════
+const GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+const ADMIN_EMAIL = 'admin@njangarent.cm';
+const ADMIN_PW = 'Admin@2026';
+
+// ═══════════════════════════════════════════════
+//  LOCAL DATABASE (localStorage)
+// ═══════════════════════════════════════════════
+const DB = {
+  getUsers() { try { return JSON.parse(localStorage.getItem('njr_users') || '[]'); } catch(e){ return []; } },
+  saveUsers(u) { localStorage.setItem('njr_users', JSON.stringify(u)); },
+  addUser(user) { const u = this.getUsers(); u.push(user); this.saveUsers(u); return user; },
+  findByPhone(phone) { return this.getUsers().find(u => u.phone === phone); },
+  findByEmail(email) { return this.getUsers().find(u => u.email && u.email.toLowerCase() === email.toLowerCase()); },
+  findByGoogle(gid) { return this.getUsers().find(u => u.googleId === gid); },
+  findById(id) { return this.getUsers().find(u => u.id === id); },
+  updateUser(id, data) {
+    const u = this.getUsers(); const i = u.findIndex(x => x.id === id);
+    if (i > -1) { u[i] = { ...u[i], ...data }; this.saveUsers(u); return u[i]; }
+  },
+  getListings() { try { return JSON.parse(localStorage.getItem('njr_listings') || '[]'); } catch(e){ return []; } },
+  saveListings(l) { localStorage.setItem('njr_listings', JSON.stringify(l)); },
+  addListing(l) { const ls = this.getListings(); ls.push(l); this.saveListings(ls); return l; }
+};
+
+const SESSION = {
+  get() { try { return JSON.parse(localStorage.getItem('njr_session') || 'null'); } catch(e){ return null; } },
+  set(u) { localStorage.setItem('njr_session', JSON.stringify(u)); },
+  clear() { localStorage.removeItem('njr_session'); }
+};
+
+function hashPw(str) {
+  // NOTE: Production must use bcrypt on a backend server. This is demo-only.
+  let h = 0;
+  const s = str + 'njr_salt_v1';
+  for (let i = 0; i < s.length; i++) h = Math.imul(31, h) + s.charCodeAt(i) | 0;
+  return (h >>> 0).toString(16);
+}
+
+function genId() { return 'usr_' + Date.now().toString(36) + Math.random().toString(36).substr(2,5); }
+
+// ═══════════════════════════════════════════════
+//  STATIC PROPERTY + PROVIDER DATA
+// ═══════════════════════════════════════════════
+const PROPS = [
+  { id:1, title:"Modern 3BR Apartment", loc:"Bonduma, Buea", price:75000, type:"apartment", beds:3, baths:2, size:95, furnished:"Furnished", desc:"Beautifully furnished 3-bedroom apartment in Bonduma. Spacious living room, modern kitchen, 24/7 water supply, and secure parking.", amen:["🔒 Security","🚗 Parking","💧 24/7 Water","⚡ ENEO Power","🌐 WiFi Ready","🏊 Nearby Pool"], pid:1, lat:4.1547, lng:9.2432, img:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&auto=format&q=80", gr:"linear-gradient(135deg,#667eea,#764ba2)", feat:true },
+  { id:2, title:"Cozy Studio in Molyko", loc:"Molyko, Buea", price:35000, type:"studio", beds:1, baths:1, size:40, furnished:"Semi-Furnished", desc:"Cozy studio apartment ideal for students and young professionals near UB campus. Close to restaurants, pharmacies, and public transport.", amen:["💧 Water","⚡ Power","🔒 Security Gate"], pid:2, lat:4.1580, lng:9.2500, img:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&auto=format&q=80", gr:"linear-gradient(135deg,#f093fb,#f5576c)", feat:true },
+  { id:3, title:"Spacious 4BR Family House", loc:"GRA Buea", price:150000, type:"house", beds:4, baths:3, size:200, furnished:"Unfurnished", desc:"Large 4-bedroom house in the prestigious GRA area of Buea. Fully secured compound with garden, 2-car garage, generator and water tank.", amen:["🏡 Garden","🚗 2-Car Garage","⚡ Generator","💧 Borehole","🔒 CCTV"], pid:3, lat:4.1490, lng:9.2350, img:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&q=80", gr:"linear-gradient(135deg,#4facfe,#00f2fe)", feat:false },
+  { id:4, title:"Self-Contain Room", loc:"Sandpit, Buea", price:20000, type:"self-contain", beds:1, baths:1, size:25, furnished:"Furnished", desc:"Clean and secure self-contain room with indoor toilet. Near transport links and Buea town.", amen:["🔒 Security","💧 Water","⚡ Power"], pid:2, lat:4.1520, lng:9.2410, img:"https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=800&auto=format&q=80", gr:"linear-gradient(135deg,#43e97b,#38f9d7)", feat:false },
+  { id:5, title:"2BR with Mountain View", loc:"Clerks Quarter, Buea", price:55000, type:"apartment", beds:2, baths:1, size:70, furnished:"Furnished", desc:"Stunning 2-bedroom apartment with breathtaking view of Mount Cameroon. Fully furnished with modern fittings and excellent ventilation.", amen:["🏔️ Mountain View","🌐 WiFi","💧 Water","⚡ Power","🔒 Security"], pid:1, lat:4.1600, lng:9.2460, img:"https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&auto=format&q=80", gr:"linear-gradient(135deg,#fa709a,#fee140)", feat:true },
+  { id:6, title:"Executive 3BR Villa", loc:"Mile 17, Buea", price:120000, type:"house", beds:3, baths:3, size:180, furnished:"Furnished", desc:"Executive villa in Mile 17 with premium finishes, home office, veranda and beautifully landscaped compound.", amen:["🏡 Veranda","🚗 Garage","⚡ Solar+ENEO","💧 Borehole","🌐 Fiber WiFi","🔒 24/7 Security"], pid:4, lat:4.1470, lng:9.2380, img:"https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&auto=format&q=80", gr:"linear-gradient(135deg,#a18cd1,#fbc2eb)", feat:false },
+  { id:7, title:"Budget Studio in Muea", loc:"Muea, Buea", price:18000, type:"studio", beds:1, baths:1, size:22, furnished:"Semi-Furnished", desc:"Affordable studio in Muea perfect for students. Shared kitchen and 24/7 security.", amen:["🔒 Security","💧 Water","⚡ Power","🍳 Shared Kitchen"], pid:5, lat:4.1440, lng:9.2300, img:"https://images.unsplash.com/photo-1586105251261-72a756497a11?w=800&auto=format&q=80", gr:"linear-gradient(135deg,#fda085,#f6d365)", feat:false },
+  { id:8, title:"Luxury Penthouse", loc:"Clerks Quarter, Buea", price:250000, type:"apartment", beds:4, baths:4, size:280, furnished:"Fully Furnished", desc:"Panoramic penthouse with smart home tech, premium appliances, rooftop terrace and dedicated concierge.", amen:["🌅 Rooftop","📱 Smart Home","🚗 2 Parking","🏊 Pool","🌐 Gigabit WiFi","🔒 Biometric"], pid:4, lat:4.1610, lng:9.2480, img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&auto=format&q=80", gr:"linear-gradient(135deg,#30cfd0,#330867)", feat:true }
+];
+
+const PROVS = [
+  { id:1, name:"Emmanuel Ngwa", type:"agent", tlbl:"Real Estate Agent", loc:"Buea, SW Region", lst:8, rat:4.9, yrs:6, ver:true, ini:"EN", status:"approved", about:"Professional real estate agent specializing in residential properties across Buea and Limbe. 6+ years of experience.", specs:["Residential","Apartments","Rentals","Buea Expert"] },
+  { id:2, name:"Precious Fontem", type:"landlord", tlbl:"Landlord", loc:"Molyko, Buea", lst:5, rat:4.7, yrs:4, ver:true, ini:"PF", status:"approved", about:"Trusted landlord with properties in Molyko and Sandpit. Fair pricing and quick maintenance.", specs:["Studios","Self-Contain","Student Housing"] },
+  { id:3, name:"Dr. Nkemdirim Adanna", type:"agent", tlbl:"Senior Real Estate Agent", loc:"Douala / Buea", lst:15, rat:5.0, yrs:12, ver:true, ini:"NA", status:"approved", about:"Senior real estate professional serving SW and Littoral regions for 12 years.", specs:["Luxury","Commercial","GRA Properties","Investment"] },
+  { id:4, name:"Blaise Tanyi", type:"landlord", tlbl:"Property Owner", loc:"Mile 17, Buea", lst:4, rat:4.6, yrs:7, ver:true, ini:"BT", status:"approved", about:"Premium property owner in Mile 17 and Clerks Quarter. Professional management services.", specs:["Executive Homes","Villas","Premium Rentals"] },
+  { id:5, name:"Christabel Ewane", type:"agent", tlbl:"Real Estate Agent", loc:"Buea / Limbe", lst:10, rat:4.8, yrs:3, ver:false, ini:"CE", status:"approved", about:"Rising agent with deep knowledge of the student housing market.", specs:["Student Housing","Affordable Rentals"] },
+  { id:6, name:"Mukong Properties", type:"agent", tlbl:"Real Estate Agency", loc:"Buea Town", lst:22, rat:4.5, yrs:9, ver:true, ini:"MP", status:"approved", about:"Largest real estate portfolio in Buea. Full property management and rental services.", specs:["All Types","Property Mgmt","Commercial"] }
+];
+
+let PENDING_PVRS = [
+  { id:101, name:"Akam Bertrand", type:"landlord", tlbl:"Landlord", loc:"Mile 16, Buea", phone:"+237 677 123 456", email:"bertrand@email.cm", submitted:"May 23, 2026", status:"pending", idType:"National ID", idNum:"001 234 567", ini:"AB" },
+  { id:102, name:"Comfort Ngange Agency", type:"agent", tlbl:"Real Estate Agency", loc:"Buea Town", phone:"+237 699 876 543", email:"comfort@ngange.cm", submitted:"May 24, 2026", status:"pending", idType:"Business Registration", idNum:"RC/SW/2024/789", ini:"CN" },
+  { id:103, name:"Fru Denis Mfor", type:"landlord", tlbl:"Landlord", loc:"GRA, Buea", phone:"+237 651 444 777", email:"fru.denis@mail.cm", submitted:"May 25, 2026", status:"pending", idType:"National ID", idNum:"002 345 678", ini:"FD" }
+];
+let REJECTED_PVRS = [
+  { id:99, name:"John Tanko", type:"landlord", tlbl:"Landlord", loc:"Molyko, Buea", phone:"+237 677 999 888", email:"john.tanko@email.cm", submitted:"May 20, 2026", status:"rejected", rejReason:"ID document is blurry. Please resubmit a clear photo.", idType:"National ID", idNum:"N/A", ini:"JT" }
+];
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+const S = {
+  page: 'splash', hist: [], user: null,
+  listing: null, provider: null,
+  obSlide: 0, obTimer: null,
+  alStep: 1, pm: 'momo', coBase: 75000, coDur: 1, coTotal: 0, coFee: 0,
+  sfType: 'all', pvFilter: 'all',
+  admCurrentPv: null,
+  suUserType: 'renter', suSubtype: 'landlord',
+  otpTimerInterval: null, otpExpiry: 0
+};
+const NO_NAV = new Set(['splash','onboarding','signin','signup','otp-verify','checkout']);
+const PG_MAP = { onboarding:'ob', pvdash:'pvdash', addlist:'addlist', verify:'verify', pvprofile:'pvprofile', 'otp-verify':'otp-verify' };
+
+// ═══════════════════════════════════════════════
+//  ROUTER
+// ═══════════════════════════════════════════════
+function go(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  const id = 'pg-' + (PG_MAP[p] || p);
+  const el = document.getElementById(id); if (!el) { console.warn('No page:', p); return; }
+  el.classList.add('active');
+  if (S.page !== p) S.hist.push(S.page);
+  S.page = p;
+  const bn = document.getElementById('bnav');
+  NO_NAV.has(p) ? bn.classList.add('off') : (bn.classList.remove('off'), updNav(p));
+  el.scrollTop = 0; const sc = el.querySelector('.scroll'); if (sc) sc.scrollTop = 0;
+  onShow(p);
+}
+function back() { S.hist.length ? go(S.hist.pop()) : go('home'); }
+function updNav(p) { document.querySelectorAll('.ni').forEach(n => n.classList.toggle('on', n.dataset.p === p)); }
+function onShow(p) {
+  if (p === 'home') renderHome();
+  if (p === 'search') filterL();
+  if (p === 'providers') renderPvs();
+  if (p === 'pvprofile' && S.provider) renderPvProfile(S.provider);
+  if (p === 'detail' && S.listing) renderDetail(S.listing);
+  if (p === 'checkout' && S.listing) initCo();
+  if (p === 'pvdash') renderDash();
+  if (p === 'addlist') initAl();
+  if (p === 'profile') renderProfile();
+  if (p === 'onboarding') startObCarousel();
+}
+
+// ═══════════════════════════════════════════════
+//  AUTH — REAL localStorage-based
+// ═══════════════════════════════════════════════
+function doSignIn() {
+  const raw = (document.getElementById('si-ph').value || '').trim();
+  const pw = document.getElementById('si-pw').value;
+  let err = false;
+  if (!raw) { showErr('si-err', 'Please enter your phone number'); err = true; }
+  if (!pw) { showErr('si-pw-err', 'Please enter your password'); err = true; }
+  if (err) return;
+  // Normalise phone
+  const phone = normalisePhone(raw);
+  const user = DB.findByPhone(phone);
+  if (!user || user.password !== hashPw(pw)) {
+    showErr('si-err', 'Incorrect phone number or password');
+    document.getElementById('si-ph').classList.add('err-inp');
+    document.getElementById('si-pw').classList.add('err-inp');
+    return;
+  }
+  const remember = document.getElementById('si-remember').checked;
+  if (!remember) sessionStorage.setItem('njr_temp_session', JSON.stringify(user));
+  SESSION.set(user);
+  S.user = user;
+  toast('Welcome back, ' + user.name.split(' ')[0] + '! 👋', 'ok');
+  go('home');
+}
+
+function doSignUp() {
+  const name = document.getElementById('su-name').value.trim();
+  const rawPhone = document.getElementById('su-ph').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const pw = document.getElementById('su-pw').value;
+  const pw2 = document.getElementById('su-pw2').value;
+  const terms = document.getElementById('su-terms').checked;
+  let err = false;
+  if (!name) { showErr('su-name-err', 'Full name is required'); err = true; }
+  if (!rawPhone) { showErr('su-ph-err', 'Phone number is required'); err = true; }
+  if (pw.length < 8) { showErr('su-pw-err', 'Password must be at least 8 characters'); err = true; }
+  if (pw !== pw2) { showErr('su-pw2-err', 'Passwords do not match'); err = true; }
+  if (!terms) { showErr('su-terms-err', 'You must agree to the Terms of Service'); err = true; }
+  if (err) return;
+  const phone = normalisePhone(rawPhone);
+  if (DB.findByPhone(phone)) { showErr('su-ph-err', 'An account with this phone number already exists'); document.getElementById('su-ph').classList.add('err-inp'); return; }
+  if (email && DB.findByEmail(email)) { showErr('su-name-err', 'An account with this email already exists'); return; }
+  const user = {
+    id: genId(), name, phone, email: email || null,
+    password: hashPw(pw),
+    type: S.suUserType, subtype: S.suUserType === 'provider' ? S.suSubtype : null,
+    status: S.suUserType === 'provider' ? 'pending' : 'approved',
+    avatar: null, googleId: null, createdAt: new Date().toISOString(), pvId: null
+  };
+  DB.addUser(user);
+  SESSION.set(user); S.user = user;
+  // Send OTP (simulated)
+  document.getElementById('otp-signup-ph').textContent = 'We sent a 6-digit code to +237 ' + rawPhone;
+  S._pendingOtp = '123456'; // simulated
+  startOtpTimer();
+  go('otp-verify');
+}
+
+function verifyOTP() {
+  const code = ['v1','v2','v3','v4','v5','v6'].map(id => document.getElementById(id).value).join('');
+  if (code.length < 6) { showErr('otp-err', 'Please enter the complete 6-digit code'); return; }
+  // In production: verify against real SMS OTP service
+  if (code !== (S._pendingOtp || '123456')) { showErr('otp-err', 'Incorrect code. Please try again.'); return; }
+  clearInterval(S.otpTimerInterval);
+  const user = DB.updateUser(S.user.id, { phoneVerified: true });
+  S.user = user;
+  SESSION.set(user);
+  toast('Phone verified! ' + (S.user.type === 'provider' ? 'Submit docs to get verified.' : 'Welcome 🎉'), 'ok');
+  setTimeout(() => { S.user.type === 'provider' ? go('verify') : go('home'); }, 800);
+}
+
+function resendOTP() {
+  S._pendingOtp = '123456';
+  startOtpTimer();
+  toast('New code sent to your phone', 'ok');
+}
+
+function startOtpTimer() {
+  S.otpExpiry = Date.now() + 5 * 60 * 1000;
+  clearInterval(S.otpTimerInterval);
+  S.otpTimerInterval = setInterval(() => {
+    const left = Math.max(0, S.otpExpiry - Date.now());
+    const m = String(Math.floor(left/60000)).padStart(2,'0');
+    const s = String(Math.floor((left%60000)/1000)).padStart(2,'0');
+    const el = document.getElementById('otp-timer'); if (el) el.textContent = 'Code expires in ' + m + ':' + s;
+    if (left === 0) clearInterval(S.otpTimerInterval);
+  }, 1000);
+}
+
+function otpMove(inp, nxt) { if (inp.value.length === 1 && nxt) document.getElementById(nxt).focus(); }
+
+function doSignOut() {
+  SESSION.clear(); S.user = null;
+  stopObCarousel();
+  go('splash');
+  toast('You have been signed out', '');
+}
+
+function normalisePhone(raw) {
+  let p = raw.replace(/\s+/g,'').replace(/^0+/,'');
+  if (!p.startsWith('+237')) p = '+237' + p;
+  return p;
+}
+
+function sendResetCode() {
+  const ph = document.getElementById('forgot-ph').value.trim();
+  if (!ph) { toast('Please enter your phone number', 'err'); return; }
+  closeModal('forgot-modal');
+  toast('Reset code sent to +237 ' + ph, 'ok');
+}
+
+// ═══════════════════════════════════════════════
+//  GOOGLE SIGN-IN
+// ═══════════════════════════════════════════════
+function initGoogleSignIn() {
+  if (typeof google === 'undefined' || !google.accounts) return;
+  if (GOOGLE_CLIENT_ID === 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com') return;
+  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCred });
+  ['g-btn-si','g-btn-su'].forEach(id => {
+    const el = document.getElementById(id); if (!el) return;
+    google.accounts.id.renderButton(el, { theme:'outline', size:'large', text:'continue_with', shape:'rectangular', width:320 });
+    const fb = document.getElementById(id.replace('btn','fb')); if (fb) fb.style.display = 'none';
+  });
+}
+function handleGoogleCred(resp) {
+  try {
+    const pl = JSON.parse(atob(resp.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    let user = DB.findByGoogle(pl.sub) || DB.findByEmail(pl.email);
+    if (!user) {
+      // New Google user — need to pick type
+      user = { id:genId(), name:pl.name, email:pl.email, phone:null, password:null,
+        type:'renter', subtype:null, status:'approved', avatar:pl.picture,
+        googleId:pl.sub, createdAt:new Date().toISOString(), pvId:null };
+      DB.addUser(user);
+    }
+    SESSION.set(user); S.user = user;
+    toast('Welcome, ' + pl.name.split(' ')[0] + '! 🎉', 'ok');
+    go('home');
+  } catch(e) { toast('Google sign-in failed. Please try again.', 'err'); }
+}
+function signInWithGoogle() {
+  if (typeof google !== 'undefined' && google.accounts && GOOGLE_CLIENT_ID !== 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com') {
+    google.accounts.id.prompt();
+  } else {
+    toast('Add your Google Client ID in the script to enable Google Sign-In', 'err');
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  SIGN-UP TYPE SELECTORS
+// ═══════════════════════════════════════════════
+function setSuType(el, t) {
+  S.suUserType = t;
+  document.querySelectorAll('.su-type-btn').forEach(b => { b.style.background='#fff'; b.style.color='var(--t3)'; b.style.borderColor='var(--border)'; });
+  el.style.background='var(--navy)'; el.style.color='#fff'; el.style.borderColor='var(--navy)';
+  document.getElementById('su-subtype').style.display = t === 'provider' ? 'block' : 'none';
+}
+function setSuSub(el, t) {
+  S.suSubtype = t;
+  document.querySelectorAll('.su-sub-btn').forEach(b => { b.style.background='#fff'; b.style.color='var(--t3)'; b.style.borderColor='var(--border)'; });
+  el.style.background='var(--blue-lt)'; el.style.color='var(--navy)'; el.style.borderColor='var(--navy)';
+}
+
+// ═══════════════════════════════════════════════
+//  EYE ICON TOGGLE
+// ═══════════════════════════════════════════════
+const eyeOpen = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const eyeClosed = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+function toggleEye(inputId, btn) {
+  const inp = document.getElementById(inputId); if (!inp) return;
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.innerHTML = show ? eyeClosed : eyeOpen;
+  btn.style.color = show ? 'var(--navy)' : 'var(--t4)';
+}
+
+// ═══════════════════════════════════════════════
+//  PASSWORD STRENGTH
+// ═══════════════════════════════════════════════
+function checkPwStrength(pw) {
+  const bar = document.getElementById('pw-strength');
+  if (!bar) return;
+  bar.style.display = pw.length > 0 ? 'flex' : 'none';
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  const colors = ['var(--red)','var(--yellow)','var(--blue)','var(--green)'];
+  const segs = bar.querySelectorAll('.pw-seg');
+  segs.forEach((seg, i) => { seg.style.background = i < score ? colors[score-1] : 'var(--border)'; });
+}
+
+// ═══════════════════════════════════════════════
+//  PROFILE PHOTO UPLOAD
+// ═══════════════════════════════════════════════
+function handlePhotoUpload(event) {
+  const file = event.target.files[0]; if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { toast('Photo must be under 5MB', 'err'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const b64 = e.target.result;
+    if (S.user) {
+      S.user.avatar = b64;
+      DB.updateUser(S.user.id, { avatar: b64 });
+      SESSION.set(S.user);
+    }
+    updateAvatarDisplays(b64, S.user ? S.user.name : 'User');
+    toast('Profile photo updated!', 'ok');
+  };
+  reader.readAsDataURL(file);
+}
+function updateAvatarDisplays(avatar, name) {
+  const initials = (name||'U').split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+  // Profile page
+  const pImg = document.getElementById('pf-photo-img');
+  const pIc = document.getElementById('pf-photo-ic');
+  if (pImg && pIc) {
+    if (avatar) { pImg.src = avatar; pImg.style.display = 'block'; pIc.style.display = 'none'; }
+    else { pImg.style.display = 'none'; pIc.style.display = 'flex'; pIc.textContent = initials; }
+  }
+  // Home avatar
+  const homeAv = document.getElementById('home-avatar-btn');
+  if (homeAv) {
+    if (avatar) { homeAv.innerHTML = '<img src="'+avatar+'" style="width:100%;height:100%;object-fit:cover">'; }
+    else { homeAv.textContent = initials; }
+  }
+}
+function previewListingPhotos(event) {
+  const files = Array.from(event.target.files).slice(0, 10);
+  const prev = document.getElementById('al-photo-previews'); if (!prev) return;
+  prev.innerHTML = '';
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const div = document.createElement('div');
+      div.style.cssText = 'width:80px;height:80px;border-radius:10px;overflow:hidden;flex-shrink:0;position:relative';
+      div.innerHTML = '<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover"><button onclick="this.parentElement.remove()" style="position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;border:none;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center">✕</button>';
+      prev.appendChild(div);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  ONBOARDING CAROUSEL (auto-play)
+// ═══════════════════════════════════════════════
+const OB_SLIDES = ['ob-s1','ob-s2','ob-s3'];
+function startObCarousel() {
+  stopObCarousel();
+  S.obSlide = 0;
+  obGoTo(0);
+  S.obTimer = setInterval(() => {
+    const next = (S.obSlide + 1) % 3;
+    obGoTo(next);
+  }, 4000);
+}
+function stopObCarousel() { clearInterval(S.obTimer); S.obTimer = null; }
+function obGoTo(i) {
+  // Remove old states
+  OB_SLIDES.forEach((id, idx) => {
+    const el = document.getElementById(id); if (!el) return;
+    el.classList.remove('active','exit');
+    if (idx === S.obSlide && idx !== i) el.classList.add('exit');
+  });
+  const next = document.getElementById(OB_SLIDES[i]);
+  if (next) { setTimeout(() => next.classList.add('active'), 20); }
+  // Dots
+  const dots = document.querySelectorAll('#ob-prog .ob-dot');
+  dots.forEach((d, idx) => { d.classList.toggle('on', idx === i); d.style.width = idx === i ? '28px' : '8px'; });
+  // Next button
+  const nb = document.getElementById('ob-next-btn'); if (nb) nb.textContent = i === 2 ? 'Get Started' : 'Next';
+  S.obSlide = i;
+}
+function obGo(i) { stopObCarousel(); obGoTo(i); startObCarousel(); }
+function obNext() {
+  stopObCarousel();
+  if (S.obSlide < 2) { obGoTo(S.obSlide + 1); startObCarousel(); }
+  else go('signin');
+}
+
+// ═══════════════════════════════════════════════
+//  HOME
+// ═══════════════════════════════════════════════
+function renderHome() {
+  const u = S.user; if (!u) return;
+  const h = new Date().getHours();
+  document.getElementById('home-greeting').textContent = (h<12?'Good morning':h<18?'Good afternoon':'Good evening') + ' 👋';
+  document.getElementById('home-name').textContent = u.name.split(' ')[0];
+  updateAvatarDisplays(u.avatar, u.name);
+  document.getElementById('feat-scroll').innerHTML = PROPS.filter(p => p.feat).map(hCard).join('');
+  document.getElementById('near-scroll').innerHTML = PROPS.filter(p => !p.feat).map(hCard).join('');
+  document.getElementById('home-pvs').innerHTML = PROVS.slice(0, 3).map(pvMini).join('');
+}
+function hCard(p) {
+  return `<div class="pcard" onclick="openL(${p.id})">
+    <div class="pcard-iw"><img class="pcard-img" src="${p.img}" alt="${p.title}" loading="lazy" onerror="this.style.display='none';this.parentElement.style.background='${p.gr}'">
+    <div style="position:absolute;top:9px;left:9px;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;font-weight:700;backdrop-filter:blur(4px)">${cap(p.type)}</div>
+    <div style="position:absolute;top:9px;right:9px;width:27px;height:27px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:13px">🤍</div></div>
+    <div style="padding:12px"><div style="font-size:16px;font-weight:800;color:var(--accent)">${fmt(p.price)} <small style="font-size:11px;font-weight:500;color:var(--t3)">FCFA/mo</small></div>
+    <div style="font-size:13px;font-weight:700;color:var(--t1);margin:3px 0">${p.title}</div>
+    <div style="font-size:11px;color:var(--t3)">📍 ${p.loc}</div></div>
+  </div>`;
+}
+function pvMini(pv) {
+  const av = pv.avatar ? `<img src="${pv.avatar}" style="width:100%;height:100%;object-fit:cover">` : pv.ini;
+  return `<div class="pvc" onclick="openPv(${pv.id})">
+    <div class="pv-av" style="background:${pvBg(pv.id)}">${av}</div>
+    <div style="flex:1"><div class="pv-name">${pv.name}</div><div class="pv-type">${pv.tlbl}</div><div class="pv-meta"><span>📍 ${pv.loc}</span><span>🏠 ${pv.lst}</span></div></div>
+    ${pv.ver?'<div class="vbadge"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Verified</div>':''}
+  </div>`;
+}
+function hChip(el, t) { document.querySelectorAll('#home-chips .chip').forEach(c => c.classList.remove('on')); el.classList.add('on'); }
+
+// ═══════════════════════════════════════════════
+//  SEARCH
+// ═══════════════════════════════════════════════
+function filterL() {
+  const q = (document.getElementById('srch-inp')||{value:''}).value.toLowerCase();
+  const f = PROPS.filter(p => (S.sfType==='all'||p.type===S.sfType) && (!q||p.title.toLowerCase().includes(q)||p.loc.toLowerCase().includes(q)));
+  const cnt = document.getElementById('result-cnt'); if (cnt) cnt.textContent = f.length + ' propert' + (f.length===1?'y':'ies') + ' found';
+  const g = document.getElementById('listings-grid'); if (g) g.innerHTML = f.map(lCard).join('');
+}
+function lCard(p) {
+  const fc = p.furnished==='Furnished'?'var(--green)':p.furnished==='Semi-Furnished'?'var(--yellow)':'var(--t3)';
+  return `<div class="lc" onclick="openL(${p.id})">
+    <div class="lc-iw"><img class="lc-img" src="${p.img}" alt="${p.title}" loading="lazy" onerror="this.style.display='none';this.parentElement.style.background='${p.gr}'">
+    <div style="position:absolute;top:11px;left:11px;padding:4px 9px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;font-weight:700;backdrop-filter:blur(4px)">${cap(p.type)}</div>
+    <div style="position:absolute;top:11px;right:11px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:15px">🤍</div>
+    <div style="position:absolute;bottom:11px;right:11px;padding:4px 9px;border-radius:6px;background:${fc};color:#fff;font-size:10px;font-weight:700">${p.furnished}</div></div>
+    <div style="padding:14px"><div style="font-size:19px;font-weight:800;color:var(--accent)">${fmt(p.price)} <small style="font-size:12px;font-weight:500;color:var(--t3)">FCFA/mo</small></div>
+    <div style="font-size:15px;font-weight:700;color:var(--t1);margin:3px 0 5px">${p.title}</div>
+    <div style="font-size:13px;color:var(--t3);margin-bottom:11px">📍 ${p.loc}</div>
+    <div style="display:flex;gap:14px;padding-top:11px;border-top:1px solid var(--border-lt)">
+      <span style="font-size:12px;color:var(--t3);font-weight:500">🛏️ ${p.beds} bed${p.beds>1?'s':''}</span>
+      <span style="font-size:12px;color:var(--t3);font-weight:500">🚿 ${p.baths} bath${p.baths>1?'s':''}</span>
+      <span style="font-size:12px;color:var(--t3);font-weight:500">📐 ${p.size}m²</span>
+    </div></div>
+  </div>`;
+}
+function sChip(el, t) { S.sfType=t; document.querySelectorAll('#srch-chips .chip').forEach(c=>c.classList.remove('on')); el.classList.add('on'); filterL(); }
+
+// ═══════════════════════════════════════════════
+//  LISTING DETAIL
+// ═══════════════════════════════════════════════
+function openL(id) { const p=PROPS.find(x=>x.id===id); if(!p) return; S.listing=p; S.coBase=p.price; go('detail'); }
+function renderDetail(p) {
+  const img = document.getElementById('gal-img'); img.src=p.img; img.onerror=()=>{img.style.display='none';img.parentElement.style.background=p.gr};
+  document.getElementById('ld-title').textContent=p.title;
+  document.getElementById('ld-price').textContent=fmt(p.price)+' FCFA';
+  document.getElementById('ld-loc').textContent=p.loc;
+  document.getElementById('ld-badges').innerHTML=`<div class="badge b-bl">${cap(p.type)}</div><div class="badge b-gr">Available</div><div class="badge b-or">${p.furnished}</div>`;
+  document.getElementById('ld-beds').textContent=p.beds;
+  document.getElementById('ld-baths').textContent=p.baths;
+  document.getElementById('ld-size').textContent=p.size;
+  document.getElementById('ld-desc').textContent=p.desc;
+  document.getElementById('ld-amen').innerHTML=p.amen.map(a=>`<div class="badge b-bl">${a}</div>`).join('');
+  document.getElementById('map-addr').textContent=p.loc;
+  const pv=PROVS.find(x=>x.id===p.pid);
+  if(pv){S.provider=pv;const av=document.getElementById('ld-pv-av');av.textContent=pv.ini;av.style.background=pvBg(pv.id);document.getElementById('ld-pv-nm').textContent=pv.name;document.getElementById('ld-pv-role').textContent=pv.tlbl;document.getElementById('ld-pv-lst').textContent=pv.lst+' listings';}
+  const ph=document.getElementById('map-ph'),gm=document.getElementById('gmap');
+  if(typeof google!=='undefined'&&google.maps){ph.style.display='none';gm.style.display='block';initPropMap(p.lat,p.lng,p.title);}
+  else{ph.style.display='flex';gm.style.display='none';}
+}
+function goPvProfile(){if(S.provider)go('pvprofile');}
+function togFav(){const b=document.getElementById('gal-fav'),on=b.textContent==='❤️';b.textContent=on?'🤍':'❤️';toast(on?'Removed from favourites':'Added ❤️',on?'':'ok');}
+
+// ═══════════════════════════════════════════════
+//  PROVIDERS
+// ═══════════════════════════════════════════════
+function renderPvs(){
+  const q=(document.getElementById('pv-srch-inp')||{value:''}).value.toLowerCase();
+  const f=PROVS.filter(pv=>(S.pvFilter==='all'||pv.type===S.pvFilter)&&(!q||pv.name.toLowerCase().includes(q)||pv.loc.toLowerCase().includes(q)));
+  document.getElementById('pv-grid').innerHTML=f.map(pvCard).join('');
+}
+function pvCard(pv){
+  const av=pv.avatar?`<img src="${pv.avatar}" style="width:100%;height:100%;object-fit:cover">`:pv.ini;
+  return `<div class="pvc" onclick="openPv(${pv.id})">
+    <div class="pv-av" style="background:${pvBg(pv.id)}">${av}</div>
+    <div style="flex:1"><div class="pv-name">${pv.name}</div><div class="pv-type">${pv.tlbl}</div><div class="pv-meta"><span>📍 ${pv.loc}</span><span>🏠 ${pv.lst}</span><span>⭐ ${pv.rat}</span></div></div>
+    ${pv.ver?'<div class="vbadge" style="flex-shrink:0"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Verified</div>':'<span style="font-size:11px;color:var(--t4);flex-shrink:0">Unverified</span>'}
+  </div>`;
+}
+function filterPv(){renderPvs();}
+function pvTab(el,t){S.pvFilter=t;document.querySelectorAll('.pvtab').forEach(b=>{b.style.background='#fff';b.style.color='var(--t3)';b.style.borderColor='var(--border)';});el.style.background='var(--navy)';el.style.color='#fff';el.style.borderColor='var(--navy)';renderPvs();}
+function openPv(id){const pv=PROVS.find(x=>x.id===id);if(!pv)return;S.provider=pv;go('pvprofile');}
+function renderPvProfile(pv){
+  const av=document.getElementById('pp-av');
+  if(pv.avatar){av.innerHTML=`<img src="${pv.avatar}" style="width:100%;height:100%;object-fit:cover">`;av.style.background='transparent';}
+  else{av.textContent=pv.ini;av.style.background=pvBg(pv.id);}
+  document.getElementById('pp-name').textContent=pv.name;
+  document.getElementById('pp-type').textContent=pv.tlbl;
+  document.getElementById('pp-loc').textContent='📍 '+pv.loc;
+  document.getElementById('pp-lst-n').textContent=pv.lst;
+  document.getElementById('pp-rat').textContent=pv.rat;
+  document.getElementById('pp-yrs').textContent=pv.yrs+'y';
+  document.getElementById('pp-about').textContent=pv.about;
+  document.getElementById('pp-specs').innerHTML=pv.specs.map(s=>`<div class="badge b-bl">${s}</div>`).join('');
+  document.getElementById('pp-lst-grid').innerHTML=PROPS.filter(p=>p.pid===pv.id).map(p=>`
+    <div class="lc" onclick="openL(${p.id})">
+      <div class="lc-iw" style="height:140px"><img class="lc-img" src="${p.img}" alt="${p.title}" loading="lazy" onerror="this.style.display='none';this.parentElement.style.background='${p.gr}'"><div style="position:absolute;top:9px;left:9px;padding:3px 8px;border-radius:5px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;font-weight:700">${cap(p.type)}</div></div>
+      <div style="padding:12px"><div style="font-size:17px;font-weight:800;color:var(--accent)">${fmt(p.price)} <small style="font-size:11px;font-weight:500;color:var(--t3)">FCFA/mo</small></div><div style="font-size:14px;font-weight:700;color:var(--t1);margin:2px 0 4px">${p.title}</div><div style="font-size:12px;color:var(--t3)">📍 ${p.loc}</div></div>
+    </div>`).join('');
+}
+function callPv(){if(S.provider)toast('Calling '+S.provider.name+'...');}
+
+// ═══════════════════════════════════════════════
+//  CHECKOUT & PAYMENT
+// ═══════════════════════════════════════════════
+function initCo(){
+  const p=S.listing;if(!p)return;
+  document.getElementById('co-prop').textContent=p.title+' — '+p.loc;
+  document.getElementById('co-monthly').textContent=fmt(p.price)+' FCFA';
+  S.coBase=p.price;updTotal();
+}
+function updTotal(){
+  const dur=parseInt(document.getElementById('co-dur').value||1);
+  const sub=S.coBase*dur,fee=Math.round(sub*.02),total=sub+fee;
+  document.getElementById('co-fee').textContent=fmt(fee)+' FCFA';
+  document.getElementById('co-total').textContent=fmt(total)+' FCFA';
+  document.getElementById('co-paybtn').textContent=fmt(total)+' FCFA';
+  S.coDur=dur;S.coTotal=total;S.coFee=fee;
+}
+function selPm(m){
+  S.pm=m;
+  ['momo','om'].forEach(x=>{const o=document.getElementById('po-'+x);if(o){o.style.borderColor='var(--border)';o.style.background='#fff';}const r=document.getElementById('radio-'+x);if(r){r.style.borderColor='var(--border)';r.style.background='#fff';r.innerHTML='';}});
+  const sel=document.getElementById('po-'+m);if(sel){sel.style.borderColor='var(--accent)';sel.style.background='#FFF7ED';}
+  const rad=document.getElementById('radio-'+m);if(rad){rad.style.borderColor='var(--accent)';rad.style.background='var(--accent)';rad.innerHTML='<span style="width:8px;height:8px;border-radius:50%;background:#fff;display:block"></span>';}
+  document.getElementById('momo-sect').style.display=m==='momo'?'block':'none';
+}
+function initPay(){
+  const ph=document.getElementById('momo-ph').value;
+  if(S.pm==='momo'&&!ph){toast('Please enter your MTN phone number','err');return;}
+  openModal('otp-pay-modal');
+  document.getElementById('otp-ph').textContent='+237 '+(ph||'6XX XXX XXX');
+  document.getElementById('otp-amt').textContent=fmt(S.coTotal||76500)+' FCFA';
+  ['o1','o2','o3','o4'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('o1').focus();
+}
+function otpFwd(inp,nxt){if(inp.value&&nxt)document.getElementById(nxt).focus();}
+function otpChk(){if(['o1','o2','o3','o4'].every(id=>document.getElementById(id).value.length===1))setTimeout(confirmPay,400);}
+function confirmPay(){
+  closeModal('otp-pay-modal');toast('Processing payment...');
+  setTimeout(()=>{
+    const p=S.listing,pv=p?PROVS.find(x=>x.id===p.pid):null;
+    const ph=(document.getElementById('momo-ph')||{value:'6XX XXX XXX'}).value||'6XX XXX XXX';
+    const now=new Date(),ref='NJR-'+now.getFullYear()+'-'+Math.random().toString(36).substr(2,6).toUpperCase();
+    document.getElementById('rc-date').textContent=now.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})+' · '+now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('rc-prop').textContent=p?p.title+', '+p.loc:'-';
+    document.getElementById('rc-prov').textContent=pv?pv.name:'-';
+    document.getElementById('rc-dur').textContent=S.coDur+(S.coDur===1?' Month':' Months');
+    document.getElementById('rc-meth').textContent=S.pm==='momo'?'MTN Mobile Money':'Orange Money';
+    document.getElementById('rc-phone').textContent='+237 '+ph;
+    document.getElementById('rc-fee').textContent=fmt(S.coFee)+' FCFA';
+    document.getElementById('rc-total').textContent=fmt(S.coTotal)+' FCFA';
+    document.getElementById('rc-ref').textContent=ref;
+    go('success');
+  },1600);
+}
+function dlReceipt(){toast('Receipt downloaded','ok');}
+
+// ═══════════════════════════════════════════════
+//  PROVIDER DASHBOARD
+// ═══════════════════════════════════════════════
+function renderDash(){
+  const u=S.user;if(!u)return;
+  document.getElementById('dash-welcome').textContent='Welcome back, '+u.name.split(' ')[0];
+  const area=document.getElementById('pv-status-area');
+  if(u.status==='pending'){
+    area.innerHTML='<div class="status-banner pend"><span style="font-size:22px">⏳</span><div><h4 style="font-size:14px;font-weight:700;color:#92400e">Account Under Review</h4><p style="font-size:13px;color:#92400e;margin-top:3px">Your documents are being reviewed. You will be notified within 24–48 hours.</p></div></div>';
+    document.getElementById('dash-add-btn').disabled=true;document.getElementById('dash-add-btn').style.opacity='0.5';
+  }else if(u.status==='rejected'){
+    area.innerHTML='<div class="status-banner rej"><span style="font-size:22px">❌</span><div><h4 style="font-size:14px;font-weight:700;color:var(--red)">Verification Rejected</h4><p style="font-size:13px;color:var(--red);margin-top:3px">Please resubmit your documents.</p><button class="btn btn-sm btn-rd" style="margin-top:8px" onclick="go(\'verify\')">Resubmit</button></div></div>';
+    document.getElementById('dash-add-btn').disabled=true;
+  }else area.innerHTML='';
+  const vals=[180,220,195,260,285,240,310],mx=Math.max(...vals);
+  document.getElementById('rev-chart').innerHTML=['Jan','Feb','Mar','Apr','May','Jun','Jul'].map((m,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px"><div style="width:100%;border-radius:4px 4px 0 0;height:${Math.round((vals[i]/mx)*88)}px;background:${i===6?'var(--accent)':'var(--navy)'};opacity:${i===6?1:.55}"></div><span style="font-size:9px;color:var(--t4)">${m}</span></div>`).join('');
+  // Listings from PROPS + user-added listings
+  const userPvId=u.pvId||1;
+  const myListings=PROPS.filter(p=>p.pid===userPvId);
+  document.getElementById('dash-lst-cnt').textContent=myListings.length;
+  document.getElementById('dash-lst').innerHTML=myListings.map(p=>`
+    <div style="display:flex;align-items:center;gap:11px;padding:11px 16px;border-bottom:1px solid var(--border-lt);cursor:pointer;transition:.2s" onclick="openL(${p.id})" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background=''">
+      <div style="width:42px;height:42px;border-radius:10px;flex-shrink:0;overflow:hidden;background:${p.gr}"><img src="${p.img}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'"></div>
+      <div style="flex:1"><h4 style="font-size:13px;font-weight:700;color:var(--t1)">${p.title}</h4><span style="font-size:12px;color:var(--t3)">${p.loc} · ${fmt(p.price)} FCFA/mo</span></div>
+      <div style="font-size:11px;font-weight:600;padding:4px 8px;border-radius:var(--rfull);background:var(--green-lt);color:var(--green)">Active</div>
+    </div>`).join('');
+  document.getElementById('dash-pay').innerHTML=[
+    {n:'Ngum Patrick',p:'3BR Apartment',a:75000,d:'May 24'},
+    {n:'Bih Sandra',p:'2BR Mountain View',a:55000,d:'May 22'},
+    {n:'Awah James',p:'3BR Apartment',a:75000,d:'May 20'}
+  ].map(t=>`<div style="display:flex;align-items:center;gap:11px;padding:11px 16px;border-bottom:1px solid var(--border-lt)"><div style="width:40px;height:40px;border-radius:11px;background:var(--green-lt);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">💰</div><div style="flex:1"><h4 style="font-size:13px;font-weight:700;color:var(--t1)">${t.n}</h4><span style="font-size:12px;color:var(--t3)">${t.p} · ${t.d}</span></div><div style="font-size:14px;font-weight:700;color:var(--green)">+${fmt(t.a)}</div></div>`).join('');
+}
+function checkProviderAdd(){
+  if(!S.user||S.user.type!=='provider'){toast('Only providers (landlords/agents) can add listings. Sign up as a Provider.','err');return;}
+  if(S.user.status==='pending'){toast('Your account is under review. Wait for admin approval before adding listings.','err');return;}
+  if(S.user.status==='rejected'){toast('Your account was rejected. Please resubmit your documents.','err');return;}
+  go('addlist');
+}
+
+// ═══════════════════════════════════════════════
+//  ADD LISTING
+// ═══════════════════════════════════════════════
+function initAl(){
+  const c=document.getElementById('al-amen');
+  if(c&&c.children.length===0)c.innerHTML=['WiFi','Parking','Security','Generator','Water','DSTV','AC','Furnished','Garden','Borehole','CCTV','Solar','Inverter','Swimming Pool'].map(a=>`<label style="display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border:1.5px solid var(--border);border-radius:var(--rfull);cursor:pointer;font-size:13px;font-weight:500;color:var(--t2);background:#fff;transition:.2s"><input type="checkbox" style="accent-color:var(--navy)" onchange="this.closest('label').style.borderColor=this.checked?'var(--navy)':'var(--border)';this.closest('label').style.background=this.checked?'var(--blue-lt)':'#fff';this.closest('label').style.color=this.checked?'var(--navy)':'var(--t2)'">${a}</label>`).join('');
+  S.alStep=1;updAl();
+}
+function updAl(){
+  const s=S.alStep;
+  [1,2,3].forEach(i=>{const el=document.getElementById('al-s'+i);if(el)el.style.display=i===s?'block':'none';const ps=document.getElementById('ps'+i);if(ps)ps.style.background=i<s?'var(--green)':i===s?'var(--accent)':'var(--border)';});
+  document.getElementById('al-lbl').textContent=['Step 1 of 3: Property Details','Step 2 of 3: Photos & Amenities','Step 3 of 3: Location & Settings'][s-1];
+  document.getElementById('al-next').textContent=['Next: Photos','Next: Location','Submit Listing'][s-1];
+  const pb=document.getElementById('al-prev');if(pb)pb.style.display=s>1?'flex':'none';
+}
+function alNext(){
+  if(S.alStep===1){
+    const t=document.getElementById('al-title').value.trim();
+    const ty=document.getElementById('al-type').value;
+    const pr=document.getElementById('al-price').value;
+    const lo=document.getElementById('al-loc').value.trim();
+    if(!t||!ty||!pr||!lo){toast('Please fill all required fields','err');return;}
+  }
+  if(S.alStep<3){S.alStep++;updAl();}
+  else{
+    // Save listing
+    const listing={
+      id:'lst_'+Date.now(), title:document.getElementById('al-title').value,
+      type:document.getElementById('al-type').value.toLowerCase(),
+      price:parseInt(document.getElementById('al-price').value),
+      beds:parseInt(document.getElementById('al-beds').value||0),
+      baths:parseInt(document.getElementById('al-baths').value||0),
+      size:parseInt(document.getElementById('al-size').value||0),
+      loc:document.getElementById('al-loc').value,
+      desc:document.getElementById('al-desc').value,
+      furnished:document.getElementById('al-furnished').value,
+      pid:S.user.pvId, providerId:S.user.id, status:'pending',
+      createdAt:new Date().toISOString()
+    };
+    DB.addListing(listing);
+    toast('Listing submitted for review! 🎉','ok');
+    setTimeout(()=>go('pvdash'),1400);
+  }
+}
+function alPrev(){if(S.alStep>1){S.alStep--;updAl();}}
+
+// ═══════════════════════════════════════════════
+//  PROFILE
+// ═══════════════════════════════════════════════
+function renderProfile(){
+  const u=S.user;if(!u)return;
+  document.getElementById('pf-name').textContent=u.name;
+  document.getElementById('pf-ph').textContent=u.phone||u.email||'';
+  document.getElementById('pf-type-badge').textContent=u.type==='provider'?(u.subtype==='landlord'?'🔑 Landlord':'🏢 Agent'):'🏠 Renter';
+  document.getElementById('pf-provider-section').style.display=u.type==='provider'?'block':'none';
+  const vb=document.getElementById('pf-verified-badge');
+  if(vb)vb.style.display=u.status==='approved'&&u.type==='provider'?'inline-flex':'none';
+  updateAvatarDisplays(u.avatar,u.name);
+}
+function openEditProfile(){
+  const u=S.user;if(!u)return;
+  document.getElementById('ep-name').value=u.name||'';
+  document.getElementById('ep-phone').value=(u.phone||'').replace('+237','');
+  document.getElementById('ep-email').value=u.email||'';
+  openModal('edit-profile-modal');
+}
+function saveProfile(){
+  const name=document.getElementById('ep-name').value.trim();
+  const phone=document.getElementById('ep-phone').value.trim();
+  const email=document.getElementById('ep-email').value.trim();
+  if(!name){toast('Name cannot be empty','err');return;}
+  const updates={name, phone:phone?normalisePhone(phone):S.user.phone, email:email||S.user.email};
+  const updated=DB.updateUser(S.user.id,updates);
+  S.user={...S.user,...updates}; SESSION.set(S.user);
+  renderProfile(); closeModal('edit-profile-modal');
+  toast('Profile updated!','ok');
+}
+function submitVerification(){
+  DB.updateUser(S.user.id,{status:'pending'});
+  S.user.status='pending'; SESSION.set(S.user);
+  toast('Documents submitted! You will be notified in 24–48 hrs.','ok');
+  setTimeout(()=>go('pvdash'),1400);
+}
+
+// ═══════════════════════════════════════════════
+//  CHAT
+// ═══════════════════════════════════════════════
+function sendMsg(){
+  const inp=document.getElementById('chat-inp'),txt=inp.value.trim();if(!txt)return;
+  const msgs=document.getElementById('chat-msgs');
+  const time=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  msgs.innerHTML+=`<div class="msg s"><div class="bubble">${txt}</div><span class="msg-t">${time}</span></div>`;
+  inp.value='';msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{msgs.innerHTML+=`<div class="msg r"><div class="bubble">Thanks for reaching out! I will get back to you shortly. 😊</div><span class="msg-t">${time}</span></div>`;msgs.scrollTop=msgs.scrollHeight;},1200);
+}
+
+// ═══════════════════════════════════════════════
+//  MODALS
+// ═══════════════════════════════════════════════
+function openModal(id){const m=document.getElementById(id);if(m)m.classList.add('show');}
+function closeModal(id){const m=document.getElementById(id);if(m)m.classList.remove('show');}
+function openFlt(){openModal('flt-modal');}
+function closeFlt(){closeModal('flt-modal');}
+function applyFlt(){closeFlt();toast('Filters applied','ok');filterL();}
+function openForgot(){openModal('forgot-modal');}
+
+// ═══════════════════════════════════════════════
+//  ADMIN
+// ═══════════════════════════════════════════════
+function goAdmin(){document.getElementById('app').style.display='none';document.getElementById('bnav').style.display='none';document.getElementById('adm-login').classList.add('active');}
+function backToApp(){document.getElementById('app').style.display='';document.getElementById('bnav').style.display='';document.getElementById('adm-login').classList.remove('active');document.getElementById('adm-app').classList.remove('active');go(S.page==='splash'?'splash':S.page);}
+function doAdminLogin(){
+  const em=document.getElementById('adm-email').value.trim();
+  const pw=document.getElementById('adm-pw').value;
+  if(em!==ADMIN_EMAIL||pw!==ADMIN_PW){showErr('adm-err','Invalid email or password');return;}
+  document.getElementById('adm-login').classList.remove('active');
+  document.getElementById('adm-app').classList.add('active');
+  admPg('overview'); renderAdminData();
+  toast('Welcome back, Admin 👋','ok');
+}
+function admPg(pg){
+  document.querySelectorAll('.adm-pg').forEach(p=>p.classList.remove('active'));
+  const t=document.getElementById('adm-'+pg);if(t)t.classList.add('active');
+  document.querySelectorAll('.ani').forEach(a=>a.classList.remove('on'));
+  const btn=document.querySelector(`.ani[onclick*="'${pg}'"]`);if(btn)btn.classList.add('on');
+  const titles={overview:'Overview',verifications:'Provider Verifications','vfy-detail':'Verification Detail',listings:'All Listings',users:'All Users',settings:'Platform Settings'};
+  const tb=document.getElementById('adm-tb-title');if(tb)tb.textContent=titles[pg]||pg;
+}
+function renderAdminData(){
+  const users=DB.getUsers();
+  const pend=PENDING_PVRS.filter(p=>p.status==='pending').length;
+  ['adm-pend-cnt','adm-tb-cnt'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=pend;});
+  const el=(id)=>document.getElementById(id);
+  if(el('pend-count'))el('pend-count').textContent=pend;
+  if(el('appr-count'))el('appr-count').textContent=PROVS.length;
+  if(el('rej-count'))el('rej-count').textContent=REJECTED_PVRS.length;
+  if(el('ov-pend-cnt'))el('ov-pend-cnt').textContent=pend+' pending';
+  if(el('ov-users'))el('ov-users').textContent=(1200+users.length).toLocaleString();
+  if(el('ov-providers'))el('ov-providers').textContent=PROVS.length;
+  if(el('ov-listings'))el('ov-listings').textContent=(840+DB.getListings().length);
+  const vals=[8.2,9.6,8.8,11.4,12.4,10.8,13.6],mx=Math.max(...vals);
+  const rc=el('adm-rev-chart');
+  if(rc)rc.innerHTML=['Jan','Feb','Mar','Apr','May','Jun','Jul'].map((m,i)=>`<div class="adm-bar-col"><div class="adm-bar" style="height:${Math.round((vals[i]/mx)*88)}px;background:${i===6?'var(--accent)':'var(--navy)'};opacity:${i===6?1:.6}"></div><span>${m}</span></div>`).join('');
+  const rp=el('adm-recent-pvs');
+  if(rp)rp.innerHTML=[...PENDING_PVRS.filter(p=>p.status==='pending'),...REJECTED_PVRS].slice(0,5).map(pv=>admPvRow(pv,true)).join('');
+  const allPvs=[...PROVS.map(p=>({...p,phone:'+237 677 XXX XXX',email:p.ini.toLowerCase()+'@njangarent.cm',submitted:'May 2026'})),...PENDING_PVRS,...REJECTED_PVRS];
+  const pvList=el('adm-pv-list');if(pvList)pvList.innerHTML=allPvs.map(pv=>admPvRow(pv,true)).join('');
+  const al=el('adm-all-listings');
+  if(al)al.innerHTML=PROPS.map(p=>`<div class="adm-tr"><div class="adm-td-av" style="background:${p.gr};width:38px;height:38px;border-radius:10px;overflow:hidden;flex-shrink:0"><img src="${p.img}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'"></div><div class="adm-td-info"><h4>${p.title}</h4><span>${p.loc} · ${fmt(p.price)} FCFA/mo · ${cap(p.type)}</span></div><span class="badge b-gr" style="flex-shrink:0">Active</span><button class="btn btn-sm btn-ol" onclick="toast('Listing deactivated','ok')">Deactivate</button></div>`).join('');
+  const au=el('adm-all-users');
+  if(au){
+    const colors=['#0B1D78','#7C3AED','#0F766E','#B45309','#BE123C','#166534'];
+    const sysUsers=[{n:'Emmanuel Ngwa',r:'Provider · Agent',ph:'+237 671 234 567',st:'approved'},{n:'Precious Fontem',r:'Provider · Landlord',ph:'+237 672 345 678',st:'approved'},{n:'Bih Sandra',r:'Renter',ph:'+237 673 456 789',st:'approved'}];
+    const dbUsers=users.map(u=>({n:u.name,r:u.type==='provider'?'Provider · '+cap(u.subtype||''):' Renter',ph:u.phone||u.email||'-',st:u.status}));
+    const combined=[...sysUsers,...dbUsers,...PENDING_PVRS.map(p=>({n:p.name,r:'Provider · '+cap(p.type),ph:p.phone,st:'pending'}))];
+    au.innerHTML=combined.map((u,i)=>`<div class="adm-tr"><div class="adm-td-av" style="background:${colors[i%colors.length]}">${u.n.split(' ').map(x=>x[0]).join('').substring(0,2).toUpperCase()}</div><div class="adm-td-info"><h4>${u.n}</h4><span>${u.r} · ${u.ph}</span></div><span class="badge ${u.st==='approved'?'b-gr':u.st==='pending'?'b-ye':'b-rd'}" style="flex-shrink:0">${u.st}</span></div>`).join('');
+  }
+}
+function admPvRow(pv,clickable){
+  const st=pv.status,bd=st==='approved'?'b-gr':st==='pending'?'b-ye':'b-rd';
+  const colors=['#0B1D78','#7C3AED','#0F766E','#B45309','#BE123C','#166534'];
+  const bg=colors[(pv.id||1)%colors.length];
+  return `<div class="adm-tr" ${clickable&&st==='pending'?`onclick="openVfyDetail(${pv.id})" style="cursor:pointer"`:''}">
+    <div class="adm-td-av" style="background:${bg}">${pv.ini}</div>
+    <div class="adm-td-info"><h4>${pv.name}</h4><span>${pv.tlbl} · ${pv.loc} · ${pv.submitted||'May 2026'}</span></div>
+    <span class="badge ${bd}" style="flex-shrink:0">${st}</span>
+    ${st==='pending'?`<button class="btn btn-sm btn-pr" style="flex-shrink:0" onclick="event.stopPropagation();openVfyDetail(${pv.id})">Review →</button>`:''}
+  </div>`;
+}
+function filterAdmPvs(q){
+  const all=[...PROVS.map(p=>({...p,phone:'+237 677 XXX XXX',submitted:'May 2026'})),...PENDING_PVRS,...REJECTED_PVRS];
+  const f=q?all.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())):all;
+  const pvList=document.getElementById('adm-pv-list');if(pvList)pvList.innerHTML=f.map(pv=>admPvRow(pv,true)).join('');
+}
+function openVfyDetail(id){
+  const pv=[...PENDING_PVRS,...REJECTED_PVRS].find(x=>x.id===id);if(!pv)return;
+  S.admCurrentPv=pv; admPg('vfy-detail');
+  const colors=['#0B1D78','#7C3AED','#0F766E','#B45309','#BE123C','#166534'];
+  const av=document.getElementById('vd-av');av.textContent=pv.ini;av.style.background=colors[(pv.id||1)%colors.length];
+  document.getElementById('vd-name').textContent=pv.name;
+  document.getElementById('vd-type').textContent=pv.tlbl;
+  document.getElementById('vd-phone').textContent=pv.phone;
+  document.getElementById('vd-email').textContent=pv.email;
+  document.getElementById('vd-loc').textContent=pv.loc;
+  document.getElementById('vd-date').textContent=pv.submitted;
+  document.getElementById('vd-idtype').textContent=pv.idType;
+  document.getElementById('vd-idnum').textContent=pv.idNum;
+  document.getElementById('vd-name2').textContent=pv.name;
+  document.getElementById('vd-idtype2').textContent=pv.idType;
+  document.getElementById('vd-idnum2').textContent=pv.idNum;
+  document.getElementById('vd-notes').value='';
+  const btn=document.getElementById('vd-approve-btn');
+  const sa=document.getElementById('vd-status-area');
+  if(pv.status==='pending'){btn.disabled=false;btn.style.opacity='1';sa.innerHTML='<div class="badge b-ye" style="font-size:13px;padding:8px 14px;display:block;text-align:center">⏳ Pending Review</div>';}
+  else if(pv.status==='rejected'){btn.disabled=false;btn.style.opacity='1';sa.innerHTML=`<div class="badge b-rd" style="font-size:13px;padding:8px 14px;display:block;text-align:center;margin-bottom:10px">❌ Rejected</div><p style="font-size:13px;color:var(--t2)"><strong>Reason:</strong> ${pv.rejReason||'No reason given'}</p>`;}
+}
+function approveProvider(){
+  if(!S.admCurrentPv)return;
+  const pv=S.admCurrentPv;
+  PROVS.push({...pv,status:'approved',ver:true,lst:0,rat:'New',yrs:0,about:`Verified ${pv.type} on NjangaRent, based in ${pv.loc}.`,specs:[cap(pv.type)]});
+  PENDING_PVRS=PENDING_PVRS.filter(p=>p.id!==pv.id);
+  renderAdminData();toast('✅ '+pv.name+' approved!','ok');admPg('verifications');S.admCurrentPv=null;
+}
+function openRejectModal(){openModal('rej-modal');}
+function rejectProvider(){
+  const reason=document.getElementById('rej-reason').value.trim();
+  if(!reason){toast('Please provide a rejection reason','err');return;}
+  if(S.admCurrentPv){
+    S.admCurrentPv.status='rejected';S.admCurrentPv.rejReason=reason;
+    if(!REJECTED_PVRS.find(x=>x.id===S.admCurrentPv.id))REJECTED_PVRS.push({...S.admCurrentPv});
+    PENDING_PVRS=PENDING_PVRS.filter(p=>p.id!==S.admCurrentPv.id);
+    renderAdminData();toast('❌ Application rejected','err');
+    closeModal('rej-modal');admPg('verifications');S.admCurrentPv=null;
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  GOOGLE MAPS
+// ═══════════════════════════════════════════════
+let gMapInst=null;
+function initMap(){if(S.page==='detail'&&S.listing)initPropMap(S.listing.lat,S.listing.lng,S.listing.title);}
+function initPropMap(lat,lng,title){
+  const el=document.getElementById('gmap');if(!el||typeof google==='undefined')return;
+  gMapInst=new google.maps.Map(el,{center:{lat,lng},zoom:15,disableDefaultUI:true,zoomControl:true,styles:[{featureType:'all',elementType:'geometry.fill',stylers:[{saturation:-15}]}]});
+  new google.maps.Marker({position:{lat,lng},map:gMapInst,title,icon:{url:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="40" viewBox="0 0 32 40"><path d="M16 0C7.2 0 0 7.2 0 16c0 12 16 24 16 24S32 28 32 16C32 7.2 24.8 0 16 0z" fill="#F07F2D"/><circle cx="16" cy="16" r="8" fill="white"/></svg>'),scaledSize:new google.maps.Size(32,40)}});
+}
+
+// ═══════════════════════════════════════════════
+//  UTILITIES
+// ═══════════════════════════════════════════════
+function fmt(n){return Number(n).toLocaleString('fr-CM');}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):'';}
+function pvBg(id){const b=['linear-gradient(135deg,#0B1D78,#2563EB)','linear-gradient(135deg,#7C3AED,#C026D3)','linear-gradient(135deg,#0F766E,#0EA5E9)','linear-gradient(135deg,#B45309,#D97706)','linear-gradient(135deg,#BE123C,#F43F5E)','linear-gradient(135deg,#166534,#16A34A)'];return b[(id-1)%b.length];}
+function showErr(id,msg){const el=document.getElementById(id);if(el){el.textContent=msg;el.classList.add('show');}}
+function clearErr(id){const el=document.getElementById(id);if(el){el.classList.remove('show');const inp=el.previousElementSibling;if(inp)inp.classList.remove('err-inp');}}
+let _tt;
+function toast(msg,type){
+  const el=document.getElementById('toast');el.textContent=msg;
+  el.style.cssText=`position:fixed;top:20px;left:50%;z-index:9999;padding:11px 18px;border-radius:var(--rfull);font-size:14px;font-weight:500;box-shadow:var(--sh-lg);pointer-events:none;white-space:nowrap;transition:all .3s;max-width:90vw;text-align:center;color:#fff;background:${type==='ok'?'var(--green)':type==='err'?'var(--red)':'var(--t1)'};opacity:1;transform:translateX(-50%) translateY(0)`;
+  clearTimeout(_tt);_tt=setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(-50%) translateY(-10px)';},2800);
+}
+function changeCc(){toast('Only Cameroon (+237) supported currently','');}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Check for existing session
+  const session = SESSION.get();
+  if (session && session.id) {
+    // Re-fetch from DB to get latest data
+    const fresh = DB.findById(session.id) || session;
+    S.user = fresh; SESSION.set(fresh);
+    go('home');
+  } else {
+    go('splash');
+  }
+  // Close modals on overlay click
+  document.querySelectorAll('.mover').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+  });
+  // Chip interactions inside filter modal
+  ['flt-furnished','flt-beds'].forEach(id => {
+    const el = document.getElementById(id); if (!el) return;
+    el.querySelectorAll('.chip').forEach(ch => {
+      ch.addEventListener('click', () => { el.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); ch.classList.add('on'); });
+    });
+  });
+  // Init Google Sign-In after small delay
+  setTimeout(initGoogleSignIn, 800);
+});
+</script>
+
+<!--
+==============================================
+  GOOGLE MAPS — Replace API key below
+  Get key: https://console.cloud.google.com
+  Enable: Maps JavaScript API
+==============================================
+-->
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap"></script>
+
+<!--
+==============================================
+  SETUP GUIDE
+==============================================
+1. GOOGLE MAPS
+   • console.cloud.google.com → Enable "Maps JavaScript API"
+   • Create API Key → replace YOUR_GOOGLE_MAPS_API_KEY above
+
+2. GOOGLE SIGN-IN
+   • console.cloud.google.com → Credentials → OAuth 2.0 Client ID (Web)
+   • Add your domain to "Authorized JavaScript origins"
+   • Replace YOUR_GOOGLE_CLIENT_ID in the JS GOOGLE_CLIENT_ID variable
+
+3. MTN MOBILE MONEY (backend required)
+   • Register: https://momodeveloper.mtn.com
+   • Subscribe to Collections API
+   • Backend: POST /collection/v1_0/requesttopay
+     Headers: Authorization, X-Reference-Id, X-Target-Environment, Ocp-Apim-Subscription-Key
+   • NEVER call MTN API from browser/client code
+
+4. ADMIN LOGIN
+   • Email: admin@njangarent.cm
+   • Password: Admin@2026
+   • Change ADMIN_EMAIL and ADMIN_PW at top of script
+   • Access: sign-in page bottom link "Platform administration →"
+
+5. DEPLOY TO NETLIFY
+   • Drag this single HTML file to https://app.netlify.com/drop
+==============================================
+-->
+
+</body>
+</html>
